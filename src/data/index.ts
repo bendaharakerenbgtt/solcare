@@ -4,9 +4,9 @@ import { SheetsRepo } from './sheets/sheetsRepo';
 import { IndexedDBBlobStore, LocalStorageKV } from './local/storage';
 
 function createRepo(): Repo {
+  const dataMode = (import.meta.env.VITE_DATA_MODE || '').toLowerCase();
   const scriptUrl =
-    import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
-    'https://script.google.com/macros/s/AKfycbxgFLmYNXb8X1EN_20wEC8j7NsES9F7DpDMO2-wVlMEq1e9RrCX3L2Rxmcqr_9KPqAu/exec';
+    dataMode === 'local' ? '' : (import.meta.env.VITE_GOOGLE_SCRIPT_URL || '').trim();
 
   const kv = new LocalStorageKV();
   const blobs = new IndexedDBBlobStore();
