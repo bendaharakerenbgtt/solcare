@@ -3,6 +3,15 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { UserIcon } from '../common/Icons';
+import { DemoCtaBanner } from '../common/DemoCtaBanner';
+import {
+  BRAND_LOGO,
+  BRAND_NAME,
+  BRAND_SLOGAN_ACCENT,
+  BRAND_SLOGAN_LEFT,
+  BRAND_SLOGAN_STRIKE,
+  BRAND_TAGLINE,
+} from '../../lib/demoConfig';
 
 export const PublicLayout: React.FC = () => {
   const location = useLocation();
@@ -19,8 +28,12 @@ export const PublicLayout: React.FC = () => {
 
   const closeMenu = () => setMobileMenuOpen(false);
 
+  const brandTitle = settings?.businessName?.trim() || BRAND_NAME;
+
   return (
     <div className="public-app-shell">
+      <DemoCtaBanner variant="public" />
+
       {/* 1. Banner Info Penting Marquee (Teks Berjalan) jika ada */}
       {importantBanner && (
         <Link to="/pengumuman" className="public-top-banner-alert" title="Klik untuk lihat detail pengumuman">
@@ -43,10 +56,10 @@ export const PublicLayout: React.FC = () => {
         <div className="public-nav-container">
           <Link to="/" className="brand" onClick={closeMenu}>
             <div className="brand-mark">
-              <img src="/solecare_logo.jpg" alt="Logo Soleful Soaks" width="36" height="36" />
+              <img src={BRAND_LOGO} alt={`Logo ${brandTitle}`} width="36" height="36" />
             </div>
             <div>
-              Soleful Soaks!
+              {brandTitle}
             </div>
           </Link>
 
@@ -65,7 +78,7 @@ export const PublicLayout: React.FC = () => {
               Kontak
             </Link>
             <Link to="/admin/login" className="btn secondary sm" style={{ marginLeft: '8px' }}>
-              Staff Login
+              Coba Dashboard Kasir
             </Link>
           </nav>
 
@@ -100,7 +113,7 @@ export const PublicLayout: React.FC = () => {
             </Link>
             <div style={{ paddingTop: '8px', borderTop: '1px solid #e2e8f0', marginTop: '4px' }}>
               <Link to="/admin/login" className="btn secondary sm" style={{ width: '100%', justifyContent: 'center' }} onClick={closeMenu}>
-                <UserIcon size={15} color="#001b3a" /> Staff Portal
+                <UserIcon size={15} color="#001b3a" /> Coba Dashboard Kasir
               </Link>
             </div>
           </div>
@@ -119,21 +132,21 @@ export const PublicLayout: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <img
-                  src="/solecare_logo.jpg"
-                  alt="Solecare Logo"
+                  src={BRAND_LOGO}
+                  alt={`Logo ${brandTitle}`}
                   style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover' }}
                 />
                 <div>
                   <h3 style={{ color: '#ffffff', fontSize: '1.1rem', margin: 0 }}>
-                    Soleful Soaks!
+                    {brandTitle}
                   </h3>
                   <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Shoe Care &amp; Laundry
+                    Laundry &amp; Multi-Jasa Cuci
                   </span>
                 </div>
               </div>
               <p className="small" style={{ color: '#cbd5e1', lineHeight: 1.5, margin: 0 }}>
-                {settings?.tagline || 'Jasa perawatan & pembersihan sepatu, tas, topi, dan helm profesional.'}
+                {settings?.tagline || BRAND_TAGLINE}
               </p>
               {/* Slogan Aesthetic */}
               <div
@@ -153,9 +166,9 @@ export const PublicLayout: React.FC = () => {
                   color: '#f8fafc',
                 }}
               >
-                <span>&ldquo;LET US CLEAN UR</span>
-                <span style={{ textDecoration: 'line-through', opacity: 0.5 }}>SOUL</span>
-                <span style={{ color: '#f87171', fontWeight: 800 }}>SOLE</span>
+                <span>&ldquo;{BRAND_SLOGAN_LEFT}</span>
+                <span style={{ textDecoration: 'line-through', opacity: 0.5 }}>{BRAND_SLOGAN_STRIKE}</span>
+                <span style={{ color: '#f87171', fontWeight: 800 }}>{BRAND_SLOGAN_ACCENT}</span>
                 <span>&rdquo;</span>
               </div>
               {settings?.address && (
@@ -178,8 +191,8 @@ export const PublicLayout: React.FC = () => {
           </div>
 
           <div className="footer-bottom-row small" style={{ color: '#94a3b8', borderTop: '1px solid #1e293b', paddingTop: '16px' }}>
-            <div>© {new Date().getFullYear()} Soleful Soaks! Shoes Care. All rights reserved.</div>
-            <div>Layanan Drop-off &amp; Antar Jemput Resmi Soleful Soaks</div>
+            <div>© {new Date().getFullYear()} {brandTitle}. Demo Web Kasir &amp; Lacak Pesanan Usaha Cuci.</div>
+            <div>Cocok untuk Laundry, Cuci Sepatu, Tas, Helm &amp; Karpet</div>
           </div>
         </div>
       </footer>

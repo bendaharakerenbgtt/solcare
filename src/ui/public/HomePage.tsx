@@ -10,6 +10,14 @@ import {
 } from '../../lib/format';
 import type { ServiceCategory } from '../../data/types';
 import {
+  BRAND_NAME,
+  BRAND_SLOGAN_ACCENT,
+  BRAND_SLOGAN_LEFT,
+  BRAND_SLOGAN_STRIKE,
+  DEMO_TRACK_CODES,
+} from '../../lib/demoConfig';
+import { displayCode } from '../../lib/format';
+import {
   SearchIcon,
   TruckIcon,
   SneakerIllustration,
@@ -38,21 +46,21 @@ type ServiceItem = {
 const DELIVERY_TIERS = [
   {
     title: 'Diantar Sendiri (Drop-off)',
-    sub: 'Langsung antar & serahkan di workshop Soleful Soaks',
+    sub: 'Langsung antar & serahkan barang cucian di counter outlet',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Free Antar Jemput (Maks. 3KM)',
-    sub: 'Khusus pesanan minimal 2 pasang sepatu',
+    sub: 'Gratis untuk transaksi minimal Rp 50.000',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Antar Jemput (+Rp 10.000)',
-    sub: 'Radius maksimal 3KM untuk 1 pasang sepatu',
+    sub: 'Radius maksimal 3KM untuk antar jemput reguler',
     fee: '+Rp 10.000',
     badgeBg: '#fee2e2',
     badgeColor: '#b91c1c',
@@ -67,11 +75,11 @@ const DELIVERY_TIERS = [
 ];
 
 const DEFAULT_OFFICIAL_PARFUMS = [
-  { name: 'Orchid Breeze', description: 'Aroma bunga anggrek segar & mewah' },
-  { name: 'Vanilla Latte', description: 'Aroma manis lembut kopi susu vanilla' },
-  { name: 'Green Apple', description: 'Aroma apel hijau segar & renyah' },
-  { name: 'Mandarin Orange', description: 'Aroma jeruk mandarin segar & ceria' },
-  { name: 'Coffee', description: 'Aroma kopi hangat penetral bau membandel' },
+  { name: 'Sakura Fresh', description: 'Aroma bunga sakura lembut & tahan lama' },
+  { name: 'Ocean Breeze', description: 'Aroma segar sejuk khas laut & linen bersih' },
+  { name: 'Vanilla Soft', description: 'Aroma manis lembut vanilla hangat' },
+  { name: 'Green Tea', description: 'Aroma teh hijau segar penetral bau apek' },
+  { name: 'Lavender Clean', description: 'Aroma lavender menenangkan & higienis' },
 ];
 
 function getParfumStyle(name: string): { bg: string; color: string } {
@@ -160,7 +168,7 @@ export const HomePage: React.FC = () => {
 
   // Featured popular preview items
   const previewServices = useMemo(() => {
-    const prioritized = ['Basic Clean', 'Deep Clean', 'Heavy Clean', 'Unyellowing', 'Fast Clean', 'Repaint'];
+    const prioritized = ['Cuci Komplit', 'Cuci Kering', 'Bedcover', 'Express 24', 'Cuci Sepatu', 'Cuci Helm'];
     const matched = services.filter((s) =>
       prioritized.some((p) => s.name.toLowerCase().includes(p.toLowerCase()))
     );
@@ -178,16 +186,17 @@ export const HomePage: React.FC = () => {
   };
 
   const storeStatus = checkStoreOpen(settings?.openTime, settings?.closeTime);
+  const businessTitle = settings?.businessName?.trim() || BRAND_NAME;
 
   const waUrl = settings?.whatsappNumber
     ? whatsappLink(
         settings.whatsappNumber,
-        'Halo Soleful Soaks!, saya ingin konsultasi perawatan sepatu & jadwal antar jemput.'
+        `Halo ${businessTitle}, saya ingin konsultasi layanan cuci & jadwal antar jemput.`
       )
     : null;
 
   const mapsUrl = settings?.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Soleful Soaks ${settings.address}`)}`
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${businessTitle} ${settings.address}`)}`
     : 'https://maps.google.com';
 
   const renderServiceIcon = (category: ServiceCategory, name: string) => {
@@ -195,10 +204,13 @@ export const HomePage: React.FC = () => {
     if (lower.includes('tas') || lower.includes('bag')) return <BagIllustration size={22} color="#001b3a" />;
     if (lower.includes('topi') || lower.includes('cap')) return <CapIllustration size={22} color="#001b3a" />;
     if (lower.includes('helm') || lower.includes('helmet')) return <HelmetIllustration size={22} color="#001b3a" />;
-    if (category === 'additional' || lower.includes('repaint') || lower.includes('reglue')) {
+    if (lower.includes('sepatu') || lower.includes('shoe') || lower.includes('sneaker')) {
+      return <SneakerIllustration width={34} height={20} />;
+    }
+    if (category === 'additional' || category === 'express' || lower.includes('noda') || lower.includes('pewangi')) {
       return <SparklesIllustration size={22} color="#bf2f3b" />;
     }
-    return <SneakerIllustration width={34} height={20} />;
+    return <SparklesIllustration size={22} color="#001b3a" />;
   };
 
   return (
@@ -213,11 +225,11 @@ export const HomePage: React.FC = () => {
             <div className="public-hero-grid">
               <div>
                 <h1 className="public-hero-heading" style={{ marginBottom: '6px' }}>
-                  Soleful Soaks! <br />
-                  <span>Shoes Care &amp; Laundry</span>
+                  {businessTitle} <br />
+                  <span>Laundry &amp; Multi-Jasa Cuci</span>
                 </h1>
 
-                {/* Slogan Text Stylized (Ketik Ulang tanpa gambar tempelan) */}
+                {/* Slogan Text Stylized */}
                 <div
                   style={{
                     display: 'inline-block',
@@ -233,15 +245,17 @@ export const HomePage: React.FC = () => {
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, monospace',
                   }}
                 >
-                  &ldquo;LET US CLEAN UR <span style={{ textDecoration: 'line-through', opacity: 0.55 }}>SOUL</span> <span style={{ color: '#bf2f3b' }}>SOLE</span>&rdquo;
+                  &ldquo;{BRAND_SLOGAN_LEFT}{' '}
+                  <span style={{ textDecoration: 'line-through', opacity: 0.55 }}>{BRAND_SLOGAN_STRIKE}</span>{' '}
+                  <span style={{ color: '#bf2f3b' }}>{BRAND_SLOGAN_ACCENT}</span>&rdquo;
                 </div>
 
                 <p className="public-hero-desc">
-                  Perawatan mendalam, unyellowing, recolor hingga pembersihan harian untuk sepatu, tas, helm, dan topi dengan pengerjaan higienis dan wangi.
+                  Contoh website publik usaha jasa cuci — cocok untuk Laundry Kiloan &amp; Satuan, Cuci Sepatu, Tas, Helm, hingga Karpet dengan katalog transparan dan lacak status online.
                 </p>
 
                 {/* Status Buka/Tutup Rapi di Bawah Deskripsi */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
                   <span
                     style={{
                       width: '8px',
@@ -261,10 +275,10 @@ export const HomePage: React.FC = () => {
               <div className="public-track-box">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                   <SearchIcon size={18} color="#001b3a" />
-                  <strong style={{ fontSize: '0.94rem', color: '#001b3a' }}>Lacak Status Sepatu</strong>
+                  <strong style={{ fontSize: '0.94rem', color: '#001b3a' }}>Lacak Status Pesanan</strong>
                 </div>
                 <p className="small muted" style={{ margin: '0 0 12px', lineHeight: 1.45, fontSize: '0.78rem' }}>
-                  Masukkan kode pesanan dari nota untuk memantau progres cuci:
+                  Masukkan kode pesanan dari nota untuk memantau progres pencucian:
                 </p>
 
                 <form onSubmit={handleTrackSubmit} style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
@@ -273,14 +287,14 @@ export const HomePage: React.FC = () => {
                     id="track-order-input"
                     name="orderCode"
                     autoComplete="off"
-                    placeholder="Contoh: SS-7K3QX-9MPRA"
+                    placeholder="Contoh: KC-7K3QX-9MPRA"
                     value={searchCode}
                     onChange={(e) => setSearchCode(e.target.value)}
                     className="mono"
                     autoCapitalize="characters"
                     autoCorrect="off"
                     spellCheck={false}
-                    aria-label="Kode Pesanan Sepatu"
+                    aria-label="Kode Pesanan"
                     style={{
                       border: '1.5px solid #cbd5e1',
                       borderRadius: '10px',
@@ -315,8 +329,27 @@ export const HomePage: React.FC = () => {
                   </button>
                 </form>
 
-                <div style={{ marginTop: '8px', fontSize: '0.72rem', color: '#64748b' }}>
-                  Belum punya kode? Kunjungi workshop atau kirim sepatu via antar-jemput.
+                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>Coba demo:</span>
+                  {DEMO_TRACK_CODES.slice(0, 2).map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => navigate(`/cek-pesanan?code=${encodeURIComponent(item.code)}`)}
+                      style={{
+                        background: '#f1f5f9',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '999px',
+                        padding: '2px 9px',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        color: '#001b3a',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {displayCode(item.code)} ({item.label})
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -374,10 +407,10 @@ export const HomePage: React.FC = () => {
           {/* ======================================================== */}
           <section className="public-card">
             <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>
-              Cara Cuci Sepatu di Soleful Soaks
+              Cara Kerja Layanan di {businessTitle}
             </h2>
             <p className="small muted" style={{ margin: '0 0 14px' }}>
-              Alur pengerjaan jelas, transparan, dan dapat dipantau langsung dari HP Anda:
+              Alur pengerjaan jelas, transparan, dan dapat dipantau langsung dari HP pelanggan:
             </p>
 
             <div className="public-steps-grid">
@@ -388,7 +421,7 @@ export const HomePage: React.FC = () => {
                     Antar atau Dijemput
                   </strong>
                   <span style={{ fontSize: '0.74rem', color: '#64748b', lineHeight: 1.4, display: 'block' }}>
-                    Bawa langsung ke workshop kami atau minta kurir jemput ke lokasi Anda.
+                    Bawa langsung ke outlet atau minta kurir jemput barang cucian ke lokasi Anda.
                   </span>
                 </div>
               </div>
@@ -400,7 +433,7 @@ export const HomePage: React.FC = () => {
                     Proses Cuci &amp; QC
                   </strong>
                   <span style={{ fontSize: '0.74rem', color: '#64748b', lineHeight: 1.4, display: 'block' }}>
-                    Dibersihkan teliti sesuai material, pengeringan higienis, dan semprotan parfum.
+                    Dibersihkan teliti sesuai bahan, pengeringan higienis, dan pilihan pewangi segar.
                   </span>
                 </div>
               </div>
@@ -412,7 +445,7 @@ export const HomePage: React.FC = () => {
                     Ambil / Diantar Kembali
                   </strong>
                   <span style={{ fontSize: '0.74rem', color: '#64748b', lineHeight: 1.4, display: 'block' }}>
-                    Cek nota di web saat status Siap Ambil, sepatu bersih siap dipakai kembali!
+                    Cek nota digital di web saat status Siap Ambil, cucian bersih wangi siap dipakai kembali!
                   </span>
                 </div>
               </div>
@@ -507,7 +540,7 @@ export const HomePage: React.FC = () => {
               }}
             >
               <span style={{ fontSize: '0.78rem', color: '#475569' }}>
-                Tersedia juga Tas, Helm, Topi, Unyellowing, Repaint &amp; Reglue lengkap.
+                Tersedia juga Express Kilat, Cuci Sepatu, Tas, Helm, Boneka &amp; Karpet.
               </span>
               <Link
                 to="/layanan"
@@ -654,10 +687,10 @@ export const HomePage: React.FC = () => {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>
-                  Pilihan Parfum Sepatu (Gratis)
+                  Pilihan Pewangi &amp; Aroma (Gratis)
                 </h3>
                 <span style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                  Setiap pengerjaan cuci sepatu sudah termasuk semprotan parfum higienis
+                  Setiap pengerjaan pencucian sudah termasuk pilihan aroma pewangi higienis
                 </span>
               </div>
             </div>
@@ -719,10 +752,10 @@ export const HomePage: React.FC = () => {
                 <StoreIcon size={22} color="#001b3a" />
                 <div>
                   <strong style={{ fontSize: '0.94rem', color: '#0f172a', display: 'block' }}>
-                    Workshop Soleful Soaks!
+                    Outlet {businessTitle}
                   </strong>
                   <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                    {settings?.address || 'Jl. Mampang Prapatan XV No.32 (Konfirmasi via CS)'}
+                    {settings?.address || 'Jl. Contoh Usaha No. 12, Jakarta Selatan'}
                   </span>
                 </div>
               </div>

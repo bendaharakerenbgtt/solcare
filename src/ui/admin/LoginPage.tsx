@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { repo } from '../../data';
+import {
+  BRAND_LOGO,
+  BRAND_NAME,
+  DEMO_ADMIN_EMAIL,
+  DEMO_ADMIN_PASS,
+  getSalesWhatsappUrl,
+} from '../../lib/demoConfig';
 
 export const LoginPage: React.FC = () => {
   const { user, needsSetup, signIn, setupFirstAdmin } = useAuth();
@@ -9,6 +17,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (user) {
@@ -32,18 +41,99 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const handleQuickDemo = async () => {
+    setDemoLoading(true);
+    setError(null);
+    try {
+      if (repo.quickDemoLogin) {
+        await repo.quickDemoLogin();
+        window.location.reload();
+        return;
+      }
+      await signIn(DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASS);
+    } catch {
+      try {
+        await setupFirstAdmin({
+          name: 'Admin Demo KasirCuci',
+          email: DEMO_ADMIN_EMAIL,
+          password: DEMO_ADMIN_PASS,
+        });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Login cepat demo gagal');
+      }
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '18px' }}>
           <div className="brand-mark" style={{ margin: '0 auto 12px', width: '56px', height: '56px', borderRadius: '14px', overflow: 'hidden' }}>
-            <img src="/solecare_logo.jpg" alt="Solecare Logo" />
+            <img src={BRAND_LOGO} alt={`Logo ${BRAND_NAME}`} />
           </div>
-          <h2 style={{ fontSize: '1.6rem', marginBottom: '4px' }}>{needsSetup ? 'Inisialisasi Akun Admin' : 'Login Pegawai'}</h2>
+          <h2 style={{ fontSize: '1.55rem', marginBottom: '4px' }}>
+            {needsSetup ? 'Inisialisasi Akun Admin' : `Demo Kasir ${BRAND_NAME}`}
+          </h2>
           <p className="small muted" style={{ margin: 0 }}>
             {needsSetup
               ? 'Belum ada akun terdaftar. Daftarkan akun Administrator pertama Anda.'
-              : 'Masuk untuk mengelola operasional Soleful Soaks! Shoes Care.'}
+              : 'Masuk untuk mencoba dashboard kasir, antrean, kalender & laporan bisnis.'}
+          </p>
+        </div>
+
+        {/* Tombol Login Cepat 1-Klik untuk Demo Portofolio */}
+        <div
+          style={{
+            marginBottom: '18px',
+            padding: '12px',
+            borderRadius: '12px',
+            background: '#f8fafc',
+            border: '1px solid #cbd5e1',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#001b3a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Coba Langsung Tanpa Daftar
+            </span>
+            <span style={{ fontSize: '0.72rem', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '12px', fontWeight: 700 }}>
+              1-Klik Akses
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleQuickDemo}
+            disabled={loading || demoLoading}
+            style={{
+              width: '100%',
+              height: '44px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              background: '#001b3a',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '0.92rem',
+              fontWeight: 700,
+              cursor: loading || demoLoading ? 'not-allowed' : 'pointer',
+              boxShadow: '0 2px 6px rgba(0, 27, 58, 0.2)',
+            }}
+          >
+            {demoLoading ? (
+              'Menyiapkan Sesi Demo…'
+            ) : (
+              <>
+                <span>⚡</span>
+                <span>Masuk Demo Kasir (1-Klik)</span>
+              </>
+            )}
+          </button>
+          <p className="small muted" style={{ fontSize: '0.73rem', textAlign: 'center', marginTop: '6px', marginBottom: 0 }}>
+            Langsung masuk sebagai Admin Demo ({DEMO_ADMIN_EMAIL}).
           </p>
         </div>
 
@@ -74,7 +164,7 @@ export const LoginPage: React.FC = () => {
               name="email"
               autoComplete="email"
               spellCheck={false}
-              placeholder="admin@solefulsoaks.id"
+              placeholder={DEMO_ADMIN_EMAIL}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -94,15 +184,24 @@ export const LoginPage: React.FC = () => {
             />
           </label>
 
-          <button type="submit" className="btn" disabled={loading} style={{ marginTop: '8px', height: '46px', fontSize: '1rem' }}>
-            {loading ? 'Memproses…' : needsSetup ? 'Buat Akun Administrator' : 'Masuk Dashboard'}
+          <button type="submit" className="btn secondary" disabled={loading || demoLoading} style={{ marginTop: '4px', height: '42px', fontSize: '0.92rem' }}>
+            {loading ? 'Memproses…' : needsSetup ? 'Buat Akun Administrator' : 'Masuk Manual'}
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: '18px', paddingTop: '12px', borderTop: '1px solid var(--line)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '18px', paddingTop: '12px', borderTop: '1px solid var(--line)' }}>
           <Link to="/" className="small muted" style={{ textDecoration: 'none' }}>
-            ← Kembali ke Website Pelanggan
+            ← Website Pelanggan
           </Link>
+          <a
+            href={getSalesWhatsappUrl('login')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="small"
+            style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}
+          >
+            Order via WhatsApp →
+          </a>
         </div>
       </div>
     </div>

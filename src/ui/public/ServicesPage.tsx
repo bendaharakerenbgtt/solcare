@@ -32,30 +32,30 @@ type ServiceItem = {
 
 const CATEGORIES: { key: ServiceCategory | 'all'; label: string }[] = [
   { key: 'all', label: 'Semua' },
-  { key: 'main', label: 'Main Services' },
-  { key: 'express', label: 'Express' },
-  { key: 'additional', label: 'Treatment & Repaint' },
-  { key: 'other', label: 'Tas, Topi & Helm' },
+  { key: 'main', label: 'Laundry Harian' },
+  { key: 'express', label: 'Express Kilat' },
+  { key: 'additional', label: 'Perawatan Khusus' },
+  { key: 'other', label: 'Sepatu, Tas, Helm & Lainnya' },
 ];
 
 const DELIVERY_TIERS = [
   {
     title: 'Diantar Sendiri (Drop-off)',
-    sub: 'Langsung antar ke workshop',
+    sub: 'Langsung antar ke counter outlet',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Free Antar Jemput (Maks. 3KM)',
-    sub: 'Min. 2 pasang sepatu',
+    sub: 'Transaksi min. Rp 50.000',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Antar Jemput (+Rp 10.000)',
-    sub: 'Maks. 3KM untuk 1 pasang',
+    sub: 'Radius maksimal 3KM reguler',
     fee: '+10.000',
     badgeBg: '#fee2e2',
     badgeColor: '#b91c1c',
@@ -152,7 +152,14 @@ export const ServicesPage: React.FC = () => {
         </div>
       );
     }
-    if (category === 'additional' || lower.includes('repaint') || lower.includes('reglue') || lower.includes('unyellowing')) {
+    if (lower.includes('sepatu') || lower.includes('shoe') || lower.includes('sneaker')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f0f4f9', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <SneakerIllustration width={48} height={28} />
+        </div>
+      );
+    }
+    if (category === 'additional' || category === 'express' || lower.includes('noda') || lower.includes('pewangi')) {
       return (
         <div style={{ width: '100%', height: '86px', background: '#fef2f2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <SparklesIllustration size={32} color="#bf2f3b" />
@@ -161,7 +168,7 @@ export const ServicesPage: React.FC = () => {
     }
     return (
       <div style={{ width: '100%', height: '86px', background: '#f0f4f9', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <SneakerIllustration width={48} height={28} />
+        <SparklesIllustration size={32} color="#001b3a" />
       </div>
     );
   };
@@ -202,7 +209,7 @@ export const ServicesPage: React.FC = () => {
           <div style={{ position: 'relative' }}>
             <input
               type="text"
-              placeholder="Cari layanan (contoh: Deep Clean, Unyellowing, Helm)..."
+              placeholder="Cari layanan (contoh: Kiloan, Express, Sepatu, Helm)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{

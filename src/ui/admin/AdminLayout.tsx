@@ -3,6 +3,8 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { BilasTransactionSheet } from './BilasTransactionSheet';
 import { CloseIcon } from '../common/Icons';
+import { DemoCtaBanner } from '../common/DemoCtaBanner';
+import { BRAND_LOGO, BRAND_NAME } from '../../lib/demoConfig';
 
 export const AdminLayout: React.FC = () => {
   const { user, ready, signOut } = useAuth();
@@ -52,12 +54,12 @@ export const AdminLayout: React.FC = () => {
             </button>
             <Link to="/admin" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
               <img
-                src="/logo-color.jpg"
-                alt="Solecare Logo"
+                src={BRAND_LOGO}
+                alt={`Logo ${BRAND_NAME}`}
                 style={{ width: '28px', height: '28px', borderRadius: '7px', objectFit: 'cover' }}
               />
-              <span style={{ fontWeight: 800, fontSize: '1.28rem', color: '#001b3a', letterSpacing: '-0.03em' }}>
-                solecare
+              <span style={{ fontWeight: 800, fontSize: '1.22rem', color: '#001b3a', letterSpacing: '-0.03em' }}>
+                {BRAND_NAME}
               </span>
             </Link>
           </div>
@@ -91,11 +93,11 @@ export const AdminLayout: React.FC = () => {
           <div className="brand" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div className="brand-mark">
-                <img src="/solecare_logo.jpg" alt="Solecare Logo" />
+                <img src={BRAND_LOGO} alt={`Logo ${BRAND_NAME}`} />
               </div>
               <div>
-                Soleful Soaks!
-                <small>Staff Dashboard</small>
+                {BRAND_NAME}
+                <small>Dashboard Kasir</small>
               </div>
             </div>
             <button
@@ -223,6 +225,7 @@ export const AdminLayout: React.FC = () => {
                 Logout
               </button>
             </div>
+            <DemoCtaBanner variant="sidebar" />
           </div>
         </aside>
 

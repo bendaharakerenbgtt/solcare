@@ -11,7 +11,7 @@ let blobs: MemoryBlobStore;
 
 async function draft(over: Partial<OrderInput> = {}): Promise<OrderInput> {
   const services = await repo.listServices();
-  const basic = services.find((s) => s.name === 'Basic Clean')!;
+  const basic = services.find((s) => s.name === 'Cuci Komplit Reguler (Kiloan)')!;
   return {
     customer: { name: 'Budi Santoso', phone: '0812-3456-7890' },
     itemType: 'Sepatu',
@@ -57,7 +57,7 @@ describe('LocalRepo', () => {
 
   it('quickDemoLogin provides instant admin access', async () => {
     const admin = await repo.quickDemoLogin();
-    expect(admin.email).toBe('admin@solefulsoaks.id');
+    expect(admin.email).toBe('demo@kasircuci.id');
     expect(admin.role).toBe('admin');
     const cur = await repo.currentUser();
     expect(cur?.id).toBe(admin.id);
@@ -70,19 +70,19 @@ describe('LocalRepo', () => {
 
     it('creates order with price snapshot, payment and history', async () => {
       const o = await repo.createOrder(await draft());
-      expect(o.total).toBe(35000);
+      expect(o.total).toBe(8000);
       expect(o.payment).toMatchObject({ status: 'lunas', method: 'qris', recordedByName: 'Admin' });
       expect(o.payment.paidAt).toBeTruthy();
       expect(o.customerPhone).toBe('6281234567890');
       expect((await repo.statusHistory(o.id)).length).toBe(1);
 
       // Catalog price change must not alter the order
-      const basic = (await repo.listServices()).find((s) => s.name === 'Basic Clean')!;
+      const basic = (await repo.listServices()).find((s) => s.name === 'Cuci Komplit Reguler (Kiloan)')!;
       await repo.saveService({ ...basic, priceMin: 99999 });
       await repo.deleteService(basic.id);
       const again = await repo.getOrder(o.id);
-      expect(again!.services[0].price).toBe(35000);
-      expect(again!.total).toBe(35000);
+      expect(again!.services[0].price).toBe(8000);
+      expect(again!.total).toBe(8000);
     });
 
     it('refuses "lunas" without explicit staff confirmation', async () => {
@@ -92,25 +92,25 @@ describe('LocalRepo', () => {
     });
 
     it('products are snapshotted with qty and subtotal', async () => {
-      const p = await repo.saveProduct({ name: 'Tali sepatu', description: '', price: 15000, active: true });
+      const p = await repo.saveProduct({ name: 'Tas Laundry', description: '', price: 15000, active: true });
       const o = await repo.createOrder(await draft({ products: [{ productId: p.id, name: p.name, unitPrice: 15000, qty: 2, subtotal: 0 }] }));
       expect(o.products[0].subtotal).toBe(30000);
-      expect(o.total).toBe(65000);
+      expect(o.total).toBe(38000);
       await repo.saveProduct({ ...p, price: 20000 });
       expect((await repo.getOrder(o.id))!.products[0].unitPrice).toBe(15000);
     });
 
     it('supports multiple items in a single order', async () => {
-      const basic = (await repo.listServices()).find((s) => s.name === 'Basic Clean')!;
-      const deep = (await repo.listServices()).find((s) => s.name === 'Deep Clean')!;
+      const basic = (await repo.listServices()).find((s) => s.name === 'Cuci Komplit Reguler (Kiloan)')!;
+      const deep = (await repo.listServices()).find((s) => s.name === 'Cuci Sepatu (Deep Clean)')!;
       const item1 = {
         id: 'it-1',
-        itemType: 'Sepatu',
-        brand: 'Nike',
-        model: 'Air Jordan 1',
-        color: 'Merah Putih',
+        itemType: 'Pakaian',
+        brand: 'Kiloan',
+        model: 'Cuci Komplit',
+        color: 'Campur',
         conditionNotes: 'Kotor ringan',
-        services: [{ serviceId: basic.id, name: basic.name, category: basic.category, price: 35000, priceMin: 35000, priceMax: null, workloadWeight: 1, durationMinDays: 1, durationMaxDays: 2, expressHours: null }],
+        services: [{ serviceId: basic.id, name: basic.name, category: basic.category, price: 8000, priceMin: 8000, priceMax: null, workloadWeight: 1, durationMinDays: 2, durationMaxDays: 2, expressHours: null }],
       };
       const item2 = {
         id: 'it-2',
@@ -119,26 +119,26 @@ describe('LocalRepo', () => {
         model: 'Chuck 70',
         color: 'Hitam',
         conditionNotes: 'Midsole kotor',
-        services: [{ serviceId: deep.id, name: deep.name, category: deep.category, price: 50000, priceMin: 50000, priceMax: null, workloadWeight: 1.5, durationMinDays: 2, durationMaxDays: 3, expressHours: null }],
+        services: [{ serviceId: deep.id, name: deep.name, category: deep.category, price: 45000, priceMin: 45000, priceMax: null, workloadWeight: 1.5, durationMinDays: 2, durationMaxDays: 3, expressHours: null }],
       };
 
       const orderInput = await draft({
         itemType: '2 Barang',
-        brand: 'Nike, Converse',
-        model: 'Air Jordan 1, Chuck 70',
+        brand: 'Kiloan, Converse',
+        model: 'Cuci Komplit, Chuck 70',
         items: [item1, item2],
         services: [...item1.services, ...item2.services],
       });
 
       const o = await repo.createOrder(orderInput);
       expect(o.items?.length).toBe(2);
-      expect(o.total).toBe(85000);
+      expect(o.total).toBe(53000);
 
       const tracked = await repo.trackOrder(displayCode(o.code));
       expect(tracked.ok).toBe(true);
       if (tracked.ok) {
         expect(tracked.order.items?.length).toBe(2);
-        expect(tracked.order.total).toBe(85000);
+        expect(tracked.order.total).toBe(53000);
       }
     });
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
+import { BRAND_NAME, DEMO_ADMIN_EMAIL } from '../../lib/demoConfig';
 import {
   UsersIcon,
   StoreIcon,
@@ -39,12 +40,12 @@ export const SettingsPage: React.FC = () => {
 
   const openOutletModal = () => {
     if (currentSettings) {
-      setBusinessName(currentSettings.businessName || 'Soleful Soaks! Shoes Care');
-      setPhone(currentSettings.whatsappNumber || '081292928699');
-      setInstagramUrl(currentSettings.instagramUrl || 'https://www.instagram.com/soleful.soaks?obrf=MXRsZWc0OTFwanB1bA==');
-      setAddress(currentSettings.address || 'Mampang Prapatan, Jakarta Selatan');
-      setOpenTime(currentSettings.openTime || '09:00');
-      setCloseTime(currentSettings.closeTime || '18:00');
+      setBusinessName(currentSettings.businessName || BRAND_NAME);
+      setPhone(currentSettings.whatsappNumber || '6281200000000');
+      setInstagramUrl(currentSettings.instagramUrl || '');
+      setAddress(currentSettings.address || 'Jl. Contoh Usaha No. 12, Jakarta Selatan');
+      setOpenTime(currentSettings.openTime || '08:00');
+      setCloseTime(currentSettings.closeTime || '20:00');
     }
     setOutletModalOpen(true);
   };
@@ -53,11 +54,11 @@ export const SettingsPage: React.FC = () => {
     if (currentSettings) {
       setPriceDisclaimer(
         currentSettings.priceDisclaimer ||
-          'Harga merupakan referensi. Harga akhir dapat berubah berdasarkan kondisi barang setelah pengecekan di toko.',
+          'Harga merupakan referensi. Harga akhir dapat berubah berdasarkan kondisi barang setelah pengecekan di outlet.',
       );
       setDeliveryTerms(
         currentSettings.deliveryTerms ||
-          '• Diantar Sendiri (Drop-off): Gratis langsung ke workshop\n• Free Antar Jemput (Maks. 3KM): Gratis untuk min. 2 pasang sepatu\n• Antar Jemput 1 Pasang (Maks. 3KM): +Rp 10.000\n• Antar Jemput (> 3KM): +Rp 20.000',
+          '• Diantar Sendiri (Drop-off): Gratis langsung ke counter outlet\n• Free Antar Jemput (Maks. 3KM): Gratis untuk transaksi min. Rp 50.000\n• Antar Jemput Reguler (Maks. 3KM): +Rp 10.000\n• Antar Jemput (> 3KM): +Rp 20.000',
       );
     }
     setTermsModalOpen(true);
@@ -118,10 +119,10 @@ export const SettingsPage: React.FC = () => {
 
           <div style={{ flex: 1, minWidth: 0 }}>
             <strong style={{ display: 'block', fontSize: '1.05rem', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {currentSettings?.businessName || user?.name || 'Soleful Soaks! Shoes Care'}
+              {currentSettings?.businessName || user?.name || BRAND_NAME}
             </strong>
             <span style={{ fontSize: '0.82rem', color: '#64748b', display: 'block', marginTop: '2px' }}>
-              {user?.email || 'admin@solefulsoaks.id'}
+              {user?.email || DEMO_ADMIN_EMAIL}
             </span>
           </div>
         </div>
@@ -377,7 +378,7 @@ export const SettingsPage: React.FC = () => {
                   <span>Link Instagram Toko</span>
                   <input
                     type="url"
-                    placeholder="https://www.instagram.com/soleful.soaks"
+                    placeholder="https://www.instagram.com/kasircuci"
                     value={instagramUrl}
                     onChange={(e) => setInstagramUrl(e.target.value)}
                   />

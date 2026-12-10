@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="kcBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#002b5c" />
+      <stop offset="100%" stop-color="#001b3a" />
+    </linearGradient>
+    <linearGradient id="kcDrop" x1="64" y1="24" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#kcBg)" />
+  <rect x="6" y="6" width="116" height="116" rx="24" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+  <!-- Water drop silhouette -->
+  <path
+    d="M64 23C64 23 35 56 35 76.5C35 92.8 48 105 64 105C80 105 93 92.8 93 76.5C93 56 64 23 64 23Z"
+    fill="url(#kcDrop)"
+  />
+  <!-- Clean check wave inside drop -->
+  <path
+    d="M49 77.5L59 87.5L80.5 64.5"
+    stroke="#001b3a"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Coral/Maroon sparkle accent -->
+  <circle cx="94" cy="34" r="9" fill="#bf2f3b" />
+  <path
+    d="M94 27.5V40.5M87.5 34H100.5"
+    stroke="#ffffff"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+</svg>

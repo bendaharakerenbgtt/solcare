@@ -4,6 +4,7 @@ import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import type { Customer, Order } from '../../data/types';
 import { fmtDateTime, rupiah, whatsappLink } from '../../lib/format';
+import { BRAND_NAME } from '../../lib/demoConfig';
 import { MapsPickerModal } from '../common/MapsPickerModal';
 import { ModalPortal } from '../common/ModalPortal';
 import {
@@ -194,7 +195,7 @@ export const CustomersPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `pelanggan_solecare_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `pelanggan_kasircuci_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -289,8 +290,8 @@ export const CustomersPage: React.FC = () => {
                       const latestOrder = customerOrders && customerOrders.length > 0 ? customerOrders[0] : null;
                       const trackUrl = latestOrder ? `${window.location.origin}/cek-pesanan?code=${latestOrder.code}` : `${window.location.origin}/cek-pesanan`;
                       const waText = latestOrder
-                        ? `Halo Kak ${selectedCustomer.name}, dari Soleful Soaks! Shoes Care.\n\nInfo pesanan terakhir Anda (${latestOrder.brand} ${latestOrder.model}) dapat dicek online melalui tautan berikut:\n${trackUrl}\n\nAda yang bisa kami bantu?`
-                        : `Halo Kak ${selectedCustomer.name}, dari Soleful Soaks! Shoes Care. Cek promo dan layanan perawatan sepatu kami di:\n${window.location.origin}\n\nAda yang bisa kami bantu?`;
+                        ? `Halo Kak ${selectedCustomer.name}, dari ${BRAND_NAME}.\n\nInfo pesanan terakhir Anda (${latestOrder.brand} ${latestOrder.model}) dapat dicek online melalui tautan berikut:\n${trackUrl}\n\nAda yang bisa kami bantu?`
+                        : `Halo Kak ${selectedCustomer.name}, dari ${BRAND_NAME}. Cek promo dan katalog layanan cuci kami di:\n${window.location.origin}\n\nAda yang bisa kami bantu?`;
                       return (
                         <a
                           href={whatsappLink(selectedCustomer.phone, waText) || undefined}
@@ -507,7 +508,7 @@ export const CustomersPage: React.FC = () => {
                     <div className="stack" style={{ gap: '8px' }}>
                       {customerOrders.map((o) => {
                         const trackUrl = `${window.location.origin}/cek-pesanan?code=${o.code}`;
-                        const waText = `Halo Kak ${selectedCustomer.name}, info pesanan (${o.brand} ${o.model}) kode TRX/${o.code} di Soleful Soaks! Status: ${o.status}.\n\nCek detail & nota pesanan di: ${trackUrl}`;
+                        const waText = `Halo Kak ${selectedCustomer.name}, info pesanan (${o.brand} ${o.model}) kode ${o.code} di ${BRAND_NAME}. Status: ${o.status}.\n\nCek detail & nota pesanan di: ${trackUrl}`;
                         const waHref = selectedCustomer.phone && selectedCustomer.phone !== '-' ? whatsappLink(selectedCustomer.phone, waText) : null;
                         return (
                           <div key={o.id} style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
@@ -642,7 +643,7 @@ export const CustomersPage: React.FC = () => {
             </Link>
 
             <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#001b3a', letterSpacing: '-0.03em' }}>
-              solecare
+              {BRAND_NAME}
             </span>
 
             <button

@@ -7,6 +7,7 @@ import { SEED_SERVICES } from '../../data/seed';
 import type { Order, ServiceCategory } from '../../data/types';
 import { InvoiceModal } from '../common/InvoiceModal';
 import { ModalPortal } from '../common/ModalPortal';
+import { BRAND_NAME } from '../../lib/demoConfig';
 import { useToast } from '../common/Toast';
 import {
   TruckIcon,
@@ -1079,7 +1080,7 @@ export const OrderFormPage: React.FC = () => {
               <ArrowLeftIcon size={20} color="#001b3a" />
             </button>
             <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#001b3a', letterSpacing: '-0.03em' }}>
-              solecare
+              {settings?.businessName || BRAND_NAME}
             </span>
             <div style={{ width: '36px' }} />
           </div>
@@ -1868,7 +1869,7 @@ export const OrderFormPage: React.FC = () => {
         <InvoiceModal
           order={createdOrder}
           settings={settings || null}
-          cashierName="Admin Solecare"
+          cashierName={`Admin ${settings?.businessName || BRAND_NAME}`}
           onClose={() => {
             setInvoiceModalOpen(false);
             navigate(`/admin/orders/${createdOrder.id}`);

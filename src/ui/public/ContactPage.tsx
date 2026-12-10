@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { whatsappLink } from '../../lib/format';
+import { BRAND_NAME } from '../../lib/demoConfig';
 import {
   ClockIcon,
   PhoneIcon,
@@ -15,21 +16,21 @@ import {
 const DELIVERY_RULES = [
   {
     title: 'Diantar Sendiri (Drop-off)',
-    sub: 'Langsung ke workshop tanpa biaya antar',
+    sub: 'Langsung ke counter outlet tanpa biaya antar',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Free Antar Jemput (Maks. 3KM)',
-    sub: 'Khusus pesanan minimal 2 sepatu',
+    sub: 'Khusus transaksi minimal Rp 50.000',
     fee: 'Gratis',
     badgeBg: '#dcfce7',
     badgeColor: '#15803d',
   },
   {
     title: 'Antar Jemput (+Rp 10.000)',
-    sub: 'Jarak maks. 3KM, 1 sepatu',
+    sub: 'Jarak maks. 3KM reguler',
     fee: '+Rp 10rb',
     badgeBg: '#fef2f2',
     badgeColor: '#bf2f3b',
@@ -45,20 +46,19 @@ const DELIVERY_RULES = [
 
 export const ContactPage: React.FC = () => {
   const { data: settings } = useAsync(() => repo.getSettings(), []);
+  const businessTitle = settings?.businessName?.trim() || BRAND_NAME;
 
   const waUrl = settings?.whatsappNumber
-    ? whatsappLink(settings.whatsappNumber, 'Halo Soleful Soaks!, saya ingin bertanya informasi toko, layanan, atau jadwal antar jemput.')
+    ? whatsappLink(settings.whatsappNumber, `Halo ${businessTitle}, saya ingin bertanya informasi outlet, layanan, atau jadwal antar jemput.`)
     : null;
 
   const hoursText =
-    (settings?.publicHoursText?.trim() || `${settings?.openTime || '09:00'} - ${settings?.closeTime || '18:00'} WIB (Hari Libur Nasional Tutup)`)
+    (settings?.publicHoursText?.trim() || `${settings?.openTime || '08:00'} - ${settings?.closeTime || '20:00'} WIB (Contoh Jam Operasional)`)
       .replace(/Minggu Libur/gi, 'Hari Libur Nasional Tutup');
 
-  const workshopAddress = settings?.address?.trim() || 'Jl. Mampang Prapatan XV No.32 (Konfirmasi via WhatsApp CS)';
+  const workshopAddress = settings?.address?.trim() || 'Jl. Contoh Usaha No. 12, Jakarta Selatan';
 
-  const igUrl =
-    settings?.instagramUrl?.trim() ||
-    'https://www.instagram.com/soleful.soaks?obrf=MXRsZWc0OTFwanB1bA==';
+  const igUrl = settings?.instagramUrl?.trim() || '';
 
   return (
     <div className="public-container">
@@ -136,28 +136,30 @@ export const ContactPage: React.FC = () => {
             </div>
           )}
 
-          <a
-            href={igUrl}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
-              color: '#ffffff',
-              borderRadius: '12px',
-              padding: '11px 14px',
-              fontSize: '0.86rem',
-              fontWeight: 800,
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '7px',
-              boxShadow: '0 3px 10px rgba(220, 39, 67, 0.25)',
-            }}
-          >
-            <InstagramIcon size={18} color="#ffffff" />
-            <span>Instagram</span>
-          </a>
+          {igUrl && (
+            <a
+              href={igUrl}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                color: '#ffffff',
+                borderRadius: '12px',
+                padding: '11px 14px',
+                fontSize: '0.86rem',
+                fontWeight: 800,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '7px',
+                boxShadow: '0 3px 10px rgba(220, 39, 67, 0.25)',
+              }}
+            >
+              <InstagramIcon size={18} color="#ffffff" />
+              <span>Instagram</span>
+            </a>
+          )}
         </div>
 
         {/* 2. Lokasi, Jam Operasional & Embedded Google Maps */}
@@ -199,7 +201,7 @@ export const ContactPage: React.FC = () => {
               }}
             >
               <iframe
-                title="Peta Lokasi Soleful Soaks"
+                title={`Peta Lokasi ${businessTitle}`}
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(workshopAddress)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                 width="100%"
                 height="190"

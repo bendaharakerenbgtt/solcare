@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Order, PublicOrderView, Settings } from '../../data/types';
+import { BRAND_LOGO, BRAND_NAME } from '../../lib/demoConfig';
 
 
 export type ReceiptTheme = 'color' | 'black';
@@ -66,13 +67,12 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
 
   const productsToDisplay = order.products || [];
 
+  const storeName = settings?.businessName?.trim() || BRAND_NAME;
   const rawAddress = settings?.address?.trim();
-  const storeAddress = rawAddress && !rawAddress.includes('Surya Kencana')
-    ? rawAddress
-    : 'Jl. Mampang Prapatan XV No.32';
-  const storePhone = settings?.whatsappNumber ? `Telp. ${settings.whatsappNumber}` : 'Telp. 081292928699';
+  const storeAddress = rawAddress || 'Jl. Contoh Usaha No. 12, Jakarta Selatan';
+  const storePhone = settings?.whatsappNumber ? `Telp. ${settings.whatsappNumber}` : 'Telp. 0812-0000-0000';
   const igMatch = settings?.instagramUrl?.match(/instagram\.com\/([^/?#]+)/i)?.[1];
-  const igHandle = igMatch ? `@${igMatch}` : '@soleful.soaks';
+  const igHandle = igMatch ? `@${igMatch}` : '';
 
   const customerName = 'customerName' in order ? order.customerName : order.customerDisplayName;
   const customerPhone = 'customerPhone' in order ? order.customerPhone : '-';
@@ -132,19 +132,20 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
       {/* 1. Brand Logo & Store Header */}
       <div style={{ textAlign: 'center', marginBottom: '8px' }}>
         <img
-          src={isBlack ? '/logo-black.png' : '/logo-color.jpg'}
-          alt="Soleful Soaks! Shoes Care"
+          src={BRAND_LOGO}
+          alt={storeName}
           style={{
-            width: '150px',
-            maxWidth: '80%',
-            height: 'auto',
+            width: '52px',
+            height: '52px',
+            borderRadius: '12px',
             display: 'block',
-            margin: '0 auto 4px auto',
+            margin: '0 auto 6px auto',
             objectFit: 'contain',
+            filter: isBlack ? 'grayscale(100%) contrast(1.2)' : 'none',
           }}
         />
-        <div style={{ fontWeight: 600, fontSize: '0.90rem', letterSpacing: '0.01em', marginTop: '2px', color: textColor }}>
-          Soleful Soaks!
+        <div style={{ fontWeight: 700, fontSize: '0.96rem', letterSpacing: '0.01em', marginTop: '2px', color: textColor }}>
+          {storeName}
         </div>
         <div style={{ fontSize: '0.78rem', marginTop: '1px', color: mutedTextColor }}>
           {storeAddress}
@@ -292,29 +293,31 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
       >
         <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>
           <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #c82d38', paddingBottom: '1px' }}>
-            Thank You
+            Terima Kasih
           </span>{' '}
           <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #0c2340', paddingBottom: '1px' }}>
-            For Trusting
+            Telah Mempercayai
           </span>{' '}
           <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #c82d38', paddingBottom: '1px' }}>
-            Us
+            Kami
           </span>
         </div>
-        <div style={{ fontSize: '0.80rem', fontWeight: 600, marginTop: '2px' }}>
+        <div style={{ fontSize: '0.78rem', fontWeight: 600, marginTop: '3px' }}>
           <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #0c2340', paddingBottom: '1px' }}>
-            To Clean Your Shoes
+            Bersih, Wangi &amp; Terpantau Online
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '8px', fontSize: '0.78rem', fontWeight: 600 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-          </svg>
-          <span>: {igHandle}</span>
-        </div>
+        {igHandle && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '8px', fontSize: '0.78rem', fontWeight: 600 }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+            <span>: {igHandle}</span>
+          </div>
+        )}
       </div>
     </div>
   );

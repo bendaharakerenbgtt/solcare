@@ -31,6 +31,7 @@ import type {
 import { SEED_SERVICES, defaultSettings } from '../seed';
 import type { BlobStore, KV } from './storage';
 import { generateCode, normalizeCode } from '../../lib/code';
+import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASS } from '../../lib/demoConfig';
 import { computeTotal } from '../../lib/pricing';
 import { maskName, normalizePhone } from '../../lib/format';
 
@@ -143,55 +144,24 @@ export class LocalRepo implements Repo {
     this.kv.set(key, rows);
   }
   private ensureSeed() {
-    // Migration: Update daily capacity to 8.5 if still on legacy initial default 20
-    if (!this.kv.get('capacity_migrated_v4')) {
-      const s = this.kv.get<Settings>('settings');
-      if (s && (s.dailyCapacity === 20 || !s.dailyCapacity)) {
-        this.kv.set('settings', { ...s, dailyCapacity: 8.5 });
-      }
-      this.kv.set('capacity_migrated_v4', true);
-    }
-
-    if (!this.kv.get('seeded_v4')) {
-      const legacyOrders = this.list<Order>('orders');
-      if (legacyOrders.length > 0) {
-        const cleanedOrders = legacyOrders.filter(
-          (o) => !['7K3QX9MPRA', '5MDPE73KZ6'].includes(o.code),
-        );
-        if (cleanedOrders.length !== legacyOrders.length) {
-          this.save('orders', cleanedOrders);
-        }
-      }
-      const legacyCustomers = this.list<Customer>('customers');
-      if (legacyCustomers.length > 0) {
-        const cleanedCustomers = legacyCustomers.filter(
-          (c) => !(c.name === 'Budi Santoso' && c.phone === '6281234567890'),
-        );
-        if (cleanedCustomers.length !== legacyCustomers.length) {
-          this.save('customers', cleanedCustomers);
-        }
-      }
-      this.kv.set('seeded_v4', true);
-    }
-
-    if (this.kv.get('seeded_v3')) return;
+    if (this.kv.get('seeded_kasircuci_v1')) return;
     const now = this.now();
-    this.kv.set('settings', {
-      ...defaultSettings(now),
-      address: 'Jl. Mampang Prapatan XV No.32',
-      whatsappNumber: '081292928699',
-      instagramUrl: 'https://www.instagram.com/soleful.soaks?obrf=MXRsZWc0OTFwanB1bA==',
-      publicHoursText: 'Senin - Sabtu: 09.00 - 18.00 WIB (Hari Libur Nasional Tutup)',
-    });
+    this.kv.set('settings', defaultSettings(now));
     this.save<Service>(
       'services',
-      SEED_SERVICES.map((s, i) => ({ ...s, active: s.active ?? true, id: `svc-seed-${i + 1}`, sortOrder: i, createdAt: now, updatedAt: now })),
+      SEED_SERVICES.map((s, i) => ({
+        ...s,
+        active: s.active ?? true,
+        id: `svc-seed-${i + 1}`,
+        sortOrder: i,
+        createdAt: now,
+        updatedAt: now,
+      })),
     );
-    this.save('products', [
-      { id: 'prod-seed-1', name: 'Tali Sepatu Pipih 120cm (Hitam/Putih)', price: 15000, description: 'Bahan katun premium', active: true, createdAt: now, updatedAt: now },
+    this.save<Product>('products', [
+      { id: 'prod-seed-1', name: 'Tas Laundry Serut Tebal', price: 15000, description: 'Kantong laundry reusable tahan air', active: true, createdAt: now, updatedAt: now },
     ]);
     this.save('fragrances', []);
-
     this.save('customers', []);
     this.save('orders', []);
     this.save('statusHistory', []);
@@ -201,24 +171,278 @@ export class LocalRepo implements Repo {
     this.save('staff', []);
     this.save('credentials', []);
     this.kv.set('seeded', true);
-    this.kv.set('seeded_v3', true);
-    this.kv.set('seeded_v4', true);
+    this.kv.set('seeded_kasircuci_v1', true);
 
-    // Sync official 5 fragrances: Orchid Breeze, Vanilla Latte, Green Apple, Mandarin Orange, Coffee
     this.ensureOfficialFragrancesAndProducts();
+
+    // Seed realistic showcase data in browser demo mode (skip in Node unit tests)
+    if (typeof window !== 'undefined') {
+      this.seedDemoShowcase();
+    }
+  }
+
+  private seedDemoShowcase() {
+    const baseMs = this.clock().getTime();
+    const isoAt = (offsetHours: number) => new Date(baseMs + offsetHours * 3600_000).toISOString();
+
+    const customers: Customer[] = [
+      { id: 'cust-demo-1', name: 'Nadia Putri', phone: '6281234560001', notes: 'Pelanggan langganan laundry mingguan', createdAt: isoAt(-120), updatedAt: isoAt(-6) },
+      { id: 'cust-demo-2', name: 'Rizky Pratama', phone: '6281234560002', notes: 'Sering cuci sepatu & tas kerja', createdAt: isoAt(-96), updatedAt: isoAt(-36) },
+      { id: 'cust-demo-3', name: 'Sinta Maharani', phone: '6281234560003', notes: 'Request pewangi Sakura Fresh', createdAt: isoAt(-48), updatedAt: isoAt(-2) },
+      { id: 'cust-demo-4', name: 'Dimas Wijaya', phone: '6281234560004', notes: 'Langganan cuci helm & jaket', createdAt: isoAt(-168), updatedAt: isoAt(-72) },
+    ];
+    this.save('customers', customers);
+
+    const orders: Order[] = [
+      {
+        id: 'ord-demo-1',
+        code: '7K3QX9MPRA',
+        customerId: 'cust-demo-1',
+        customerName: 'Nadia Putri',
+        customerPhone: '6281234560001',
+        items: [
+          {
+            id: 'item-demo-1',
+            itemType: 'Laundry Kiloan (5 kg)',
+            brand: 'Pakaian Harian',
+            model: 'Cuci Komplit + Pewangi',
+            color: 'Campur',
+            conditionNotes: 'Ada noda kopi ringan di kemeja putih',
+            services: [
+              { serviceId: 'svc-seed-1', name: 'Cuci Komplit Reguler (Kiloan)', category: 'main', price: 40000, priceMin: 8000, priceMax: null, workloadWeight: 1, durationMinDays: 2, durationMaxDays: 2, expressHours: null },
+              { serviceId: 'svc-seed-9', name: 'Hilangkan Noda Membandel', category: 'additional', price: 10000, priceMin: 10000, priceMax: 25000, workloadWeight: 0.5, durationMinDays: 0, durationMaxDays: 1, expressHours: null },
+            ],
+          },
+        ],
+        itemType: 'Laundry Kiloan (5 kg)',
+        brand: 'Pakaian Harian',
+        model: 'Cuci Komplit + Pewangi',
+        color: 'Campur',
+        conditionNotes: 'Ada noda kopi ringan di kemeja putih',
+        services: [
+          { serviceId: 'svc-seed-1', name: 'Cuci Komplit Reguler (Kiloan)', category: 'main', price: 40000, priceMin: 8000, priceMax: null, workloadWeight: 1, durationMinDays: 2, durationMaxDays: 2, expressHours: null },
+          { serviceId: 'svc-seed-9', name: 'Hilangkan Noda Membandel', category: 'additional', price: 10000, priceMin: 10000, priceMax: 25000, workloadWeight: 0.5, durationMinDays: 0, durationMaxDays: 1, expressHours: null },
+        ],
+        products: [],
+        fragranceId: 'frag-seed-1',
+        fragranceName: 'Sakura Fresh',
+        receivedAt: isoAt(-6),
+        estimatedEarliestAt: isoAt(36),
+        estimatedAt: isoAt(42),
+        estimateSource: 'auto',
+        completedAt: null,
+        pickedUpAt: null,
+        status: 'pencucian',
+        total: 50000,
+        payment: { method: 'qris', status: 'lunas', paidAt: isoAt(-6), recordedById: null, recordedByName: 'Admin Demo KasirCuci' },
+        internalNotes: 'Pisahkan kemeja putih saat pencucian awal.',
+        createdById: null,
+        createdAt: isoAt(-6),
+        updatedAt: isoAt(-3),
+      },
+      {
+        id: 'ord-demo-2',
+        code: '5MDPE73KZ6',
+        customerId: 'cust-demo-2',
+        customerName: 'Rizky Pratama',
+        customerPhone: '6281234560002',
+        items: [
+          {
+            id: 'item-demo-2a',
+            itemType: 'Sepatu Sneakers',
+            brand: 'New Balance',
+            model: '574 Classic',
+            color: 'Abu-abu',
+            conditionNotes: 'Midsole berdebu, aman tidak ada sobek',
+            services: [
+              { serviceId: 'svc-seed-13', name: 'Cuci Sepatu (Deep Clean)', category: 'other', price: 45000, priceMin: 45000, priceMax: null, workloadWeight: 1.5, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+            ],
+          },
+          {
+            id: 'item-demo-2b',
+            itemType: 'Tas Ransel',
+            brand: 'Fjallraven',
+            model: 'Kanken Classic',
+            color: 'Navy',
+            conditionNotes: 'Bagian bawah kotor pemakaian harian',
+            services: [
+              { serviceId: 'svc-seed-14', name: 'Cuci Tas / Ransel', category: 'other', price: 55000, priceMin: 50000, priceMax: 95000, workloadWeight: 2, durationMinDays: 2, durationMaxDays: 4, expressHours: null },
+            ],
+          },
+        ],
+        itemType: '2 Barang',
+        brand: 'New Balance, Fjallraven',
+        model: '574 Classic, Kanken Classic',
+        color: 'Abu-abu, Navy',
+        conditionNotes: '2 barang dalam 1 transaksi multi-jasa',
+        services: [
+          { serviceId: 'svc-seed-13', name: 'Cuci Sepatu (Deep Clean)', category: 'other', price: 45000, priceMin: 45000, priceMax: null, workloadWeight: 1.5, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+          { serviceId: 'svc-seed-14', name: 'Cuci Tas / Ransel', category: 'other', price: 55000, priceMin: 50000, priceMax: 95000, workloadWeight: 2, durationMinDays: 2, durationMaxDays: 4, expressHours: null },
+        ],
+        products: [{ productId: 'prod-seed-2', name: 'Parfum Kain & Sepatu 100ml - Sakura Fresh', unitPrice: 35000, qty: 1, subtotal: 35000 }],
+        fragranceId: 'frag-seed-2',
+        fragranceName: 'Ocean Breeze',
+        receivedAt: isoAt(-36),
+        estimatedEarliestAt: isoAt(-4),
+        estimatedAt: isoAt(4),
+        estimateSource: 'auto',
+        completedAt: isoAt(-2),
+        pickedUpAt: null,
+        status: 'selesai',
+        total: 135000,
+        payment: { method: 'tunai', status: 'belum_lunas', paidAt: null, recordedById: null, recordedByName: 'Admin Demo KasirCuci' },
+        internalNotes: 'Pelanggan bayar saat ambil di counter.',
+        createdById: null,
+        createdAt: isoAt(-36),
+        updatedAt: isoAt(-2),
+      },
+      {
+        id: 'ord-demo-3',
+        code: '8N4RY2WVCB',
+        customerId: 'cust-demo-3',
+        customerName: 'Sinta Maharani',
+        customerPhone: '6281234560003',
+        items: [
+          {
+            id: 'item-demo-3',
+            itemType: 'Bedcover & Selimut',
+            brand: 'King Size',
+            model: 'Bedcover Katun Tebal',
+            color: 'Cream',
+            conditionNotes: 'Minta kemas plastik vacuum rapi',
+            services: [
+              { serviceId: 'svc-seed-5', name: 'Bedcover & Selimut', category: 'main', price: 45000, priceMin: 25000, priceMax: 45000, workloadWeight: 1.75, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+              { serviceId: 'svc-seed-10', name: 'Anti-Bakteri & Disinfektan', category: 'additional', price: 10000, priceMin: 10000, priceMax: null, workloadWeight: 0.25, durationMinDays: 0, durationMaxDays: 0, expressHours: null },
+            ],
+          },
+        ],
+        itemType: 'Bedcover & Selimut',
+        brand: 'King Size',
+        model: 'Bedcover Katun Tebal',
+        color: 'Cream',
+        conditionNotes: 'Minta kemas plastik vacuum rapi',
+        services: [
+          { serviceId: 'svc-seed-5', name: 'Bedcover & Selimut', category: 'main', price: 45000, priceMin: 25000, priceMax: 45000, workloadWeight: 1.75, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+          { serviceId: 'svc-seed-10', name: 'Anti-Bakteri & Disinfektan', category: 'additional', price: 10000, priceMin: 10000, priceMax: null, workloadWeight: 0.25, durationMinDays: 0, durationMaxDays: 0, expressHours: null },
+        ],
+        products: [],
+        fragranceId: 'frag-seed-1',
+        fragranceName: 'Sakura Fresh',
+        receivedAt: isoAt(-2),
+        estimatedEarliestAt: isoAt(46),
+        estimatedAt: isoAt(52),
+        estimateSource: 'auto',
+        completedAt: null,
+        pickedUpAt: null,
+        status: 'menunggu',
+        total: 55000,
+        payment: { method: 'qris', status: 'lunas', paidAt: isoAt(-2), recordedById: null, recordedByName: 'Admin Demo KasirCuci' },
+        internalNotes: 'Antrean mesin kapasitas besar.',
+        createdById: null,
+        createdAt: isoAt(-2),
+        updatedAt: isoAt(-2),
+      },
+      {
+        id: 'ord-demo-4',
+        code: '9P6TZ4XFGH',
+        customerId: 'cust-demo-4',
+        customerName: 'Dimas Wijaya',
+        customerPhone: '6281234560004',
+        items: [
+          {
+            id: 'item-demo-4',
+            itemType: 'Helm Full Face',
+            brand: 'KYT',
+            model: 'TT Course',
+            color: 'Hitam Matte',
+            conditionNotes: 'Busa pipi agak apek, visor aman',
+            services: [
+              { serviceId: 'svc-seed-15', name: 'Cuci Helm', category: 'other', price: 45000, priceMin: 35000, priceMax: 55000, workloadWeight: 1.25, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+            ],
+          },
+        ],
+        itemType: 'Helm Full Face',
+        brand: 'KYT',
+        model: 'TT Course',
+        color: 'Hitam Matte',
+        conditionNotes: 'Busa pipi agak apek, visor aman',
+        services: [
+          { serviceId: 'svc-seed-15', name: 'Cuci Helm', category: 'other', price: 45000, priceMin: 35000, priceMax: 55000, workloadWeight: 1.25, durationMinDays: 2, durationMaxDays: 3, expressHours: null },
+        ],
+        products: [],
+        fragranceId: 'frag-seed-4',
+        fragranceName: 'Green Tea',
+        receivedAt: isoAt(-72),
+        estimatedEarliestAt: isoAt(-30),
+        estimatedAt: isoAt(-24),
+        estimateSource: 'auto',
+        completedAt: isoAt(-26),
+        pickedUpAt: isoAt(-18),
+        status: 'diambil',
+        total: 45000,
+        payment: { method: 'qris', status: 'lunas', paidAt: isoAt(-72), recordedById: null, recordedByName: 'Admin Demo KasirCuci' },
+        internalNotes: 'Sudah diambil pelanggan.',
+        createdById: null,
+        createdAt: isoAt(-72),
+        updatedAt: isoAt(-18),
+      },
+    ];
+    this.save('orders', orders);
+
+    const statusHistory: StatusHistoryEntry[] = [
+      { id: 'sh-demo-1', orderId: 'ord-demo-1', from: null, to: 'menunggu', note: 'Pesanan masuk antrean outlet', at: isoAt(-6), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-2', orderId: 'ord-demo-1', from: 'menunggu', to: 'pencucian', note: 'Sedang dicuci & treatment noda', at: isoAt(-3), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-3', orderId: 'ord-demo-2', from: null, to: 'menunggu', note: 'Pesanan diterima di counter', at: isoAt(-36), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-4', orderId: 'ord-demo-2', from: 'menunggu', to: 'pencucian', note: 'Proses deep clean sepatu & tas', at: isoAt(-28), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-5', orderId: 'ord-demo-2', from: 'pencucian', to: 'pengeringan', note: 'Masuk ruang pengeringan UV', at: isoAt(-16), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-6', orderId: 'ord-demo-2', from: 'pengeringan', to: 'selesai', note: 'Selesai QC, wangi Ocean Breeze, siap diambil', at: isoAt(-2), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-7', orderId: 'ord-demo-3', from: null, to: 'menunggu', note: 'Pesanan masuk antrean', at: isoAt(-2), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-8', orderId: 'ord-demo-4', from: null, to: 'menunggu', note: 'Pesanan diterima', at: isoAt(-72), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-9', orderId: 'ord-demo-4', from: 'menunggu', to: 'selesai', note: 'Helm bersih & wangi', at: isoAt(-26), byId: null, byName: 'Admin Demo KasirCuci' },
+      { id: 'sh-demo-10', orderId: 'ord-demo-4', from: 'selesai', to: 'diambil', note: 'Sudah diambil pelanggan', at: isoAt(-18), byId: null, byName: 'Admin Demo KasirCuci' },
+    ];
+    this.save('statusHistory', statusHistory);
+
+    const estimateHistory: EstimateHistoryEntry[] = orders.map((o, idx) => ({
+      id: `eh-demo-${idx + 1}`,
+      orderId: o.id,
+      previousAt: null,
+      newAt: o.estimatedAt,
+      source: 'auto',
+      reason: 'Estimasi otomatis berdasarkan kapasitas harian',
+      at: o.receivedAt,
+      byId: null,
+      byName: 'Sistem KasirCuci',
+    }));
+    this.save('estimateHistory', estimateHistory);
+
+    const announcements: Announcement[] = [
+      {
+        id: 'ann-demo-1',
+        title: 'Promo Demo: Gratis Antar-Jemput Minimal Transaksi Rp 50.000',
+        body: 'Contoh pengumuman promo/jadwal operasional toko yang bisa langsung muncul di banner berjalan halaman depan pelanggan.',
+        category: 'promosi',
+        publishAt: isoAt(-48),
+        expiresAt: null,
+        status: 'published',
+        important: true,
+        createdAt: isoAt(-48),
+        updatedAt: isoAt(-48),
+      },
+    ];
+    this.save('announcements', announcements);
   }
 
   private ensureOfficialFragrancesAndProducts() {
     const now = this.now();
     const currentFragrances = this.list<Fragrance>('fragrances');
-    const hasOfficial = currentFragrances.some((f) => f.name === 'Orchid Breeze');
-    if (!hasOfficial) {
+    if (currentFragrances.length === 0) {
       const officialFragrances = [
-        { id: 'frag-seed-1', name: 'Orchid Breeze', desc: 'Aroma bunga anggrek segar & mewah' },
-        { id: 'frag-seed-2', name: 'Vanilla Latte', desc: 'Aroma manis lembut kopi susu vanilla' },
-        { id: 'frag-seed-3', name: 'Green Apple', desc: 'Aroma apel hijau segar & renyah' },
-        { id: 'frag-seed-4', name: 'Mandarin Orange', desc: 'Aroma jeruk mandarin segar & ceria' },
-        { id: 'frag-seed-5', name: 'Coffee', desc: 'Aroma kopi hangat penetral bau membandel' },
+        { id: 'frag-seed-1', name: 'Sakura Fresh', desc: 'Aroma bunga sakura lembut & tahan lama' },
+        { id: 'frag-seed-2', name: 'Ocean Breeze', desc: 'Aroma segar sejuk khas laut & linen bersih' },
+        { id: 'frag-seed-3', name: 'Vanilla Soft', desc: 'Aroma manis lembut vanilla hangat' },
+        { id: 'frag-seed-4', name: 'Green Tea', desc: 'Aroma teh hijau segar penetral bau apek' },
+        { id: 'frag-seed-5', name: 'Lavender Clean', desc: 'Aroma lavender menenangkan & higienis' },
       ];
       const updatedFragrances: Fragrance[] = officialFragrances.map((f) => ({
         id: f.id,
@@ -229,53 +453,17 @@ export class LocalRepo implements Repo {
         updatedAt: now,
       }));
       this.save('fragrances', updatedFragrances);
-    } else {
-      let fragChanged = false;
-      const fixedFragrances = currentFragrances.map((f) => {
-        if (f.name === 'Vanila Latte') {
-          fragChanged = true;
-          return { ...f, name: 'Vanilla Latte' };
-        }
-        if (f.name === 'Coffe') {
-          fragChanged = true;
-          return { ...f, name: 'Coffee' };
-        }
-        return f;
-      });
-      if (fragChanged) {
-        this.save('fragrances', fixedFragrances);
-      }
     }
 
-    // Ensure retail perfume bottles are available in products catalog
     const currentProducts = this.list<Product>('products');
-    const hasPerfumeProduct = currentProducts.some((p) => p.name.includes('Orchid Breeze'));
-    if (!hasPerfumeProduct) {
-      const baseProducts = currentProducts.filter((p) => !p.name.includes('Parfum Sepatu Anti-Bacterial 60ml'));
-      const perfumeProducts: Product[] = [
-        { id: 'prod-seed-2', name: 'Parfum Sepatu 60ml - Orchid Breeze', price: 35000, description: 'Wangi anggrek segar mewah tahan lama', active: true, createdAt: now, updatedAt: now },
-        { id: 'prod-seed-3', name: 'Parfum Sepatu 60ml - Vanilla Latte', price: 35000, description: 'Wangi lembut manis vanilla coffee', active: true, createdAt: now, updatedAt: now },
-        { id: 'prod-seed-4', name: 'Parfum Sepatu 60ml - Green Apple', price: 35000, description: 'Wangi segar apel hijau renyah', active: true, createdAt: now, updatedAt: now },
-        { id: 'prod-seed-5', name: 'Parfum Sepatu 60ml - Mandarin Orange', price: 35000, description: 'Wangi ceria segar buah jeruk mandarin', active: true, createdAt: now, updatedAt: now },
-        { id: 'prod-seed-6', name: 'Parfum Sepatu 60ml - Coffee', price: 35000, description: 'Wangi biji kopi hangat penetral bau', active: true, createdAt: now, updatedAt: now },
+    if (currentProducts.length <= 1) {
+      const extraProducts: Product[] = [
+        { id: 'prod-seed-2', name: 'Parfum Kain & Sepatu 100ml - Sakura Fresh', price: 35000, description: 'Anti-bakteri, aman untuk pakaian, tas & sepatu', active: true, createdAt: now, updatedAt: now },
+        { id: 'prod-seed-3', name: 'Parfum Kain & Sepatu 100ml - Ocean Breeze', price: 35000, description: 'Wangi segar linen bersih tahan lama', active: true, createdAt: now, updatedAt: now },
+        { id: 'prod-seed-4', name: 'Hanger Anti-Slip (Isi 5)', price: 25000, description: 'Paket gantungan baju rapi siap lemari', active: true, createdAt: now, updatedAt: now },
       ];
-      this.save('products', [...baseProducts, ...perfumeProducts]);
-    } else {
-      let prodChanged = false;
-      const fixedProducts = currentProducts.map((p) => {
-        if (p.name.includes('Vanila Latte')) {
-          prodChanged = true;
-          return { ...p, name: p.name.replace('Vanila Latte', 'Vanilla Latte') };
-        }
-        if (p.name.endsWith(' - Coffe')) {
-          prodChanged = true;
-          return { ...p, name: p.name.replace(/ - Coffe$/, ' - Coffee') };
-        }
-        return p;
-      });
-      if (prodChanged) {
-        this.save('products', fixedProducts);
-      }
+      const existingIds = new Set(currentProducts.map((p) => p.id));
+      this.save('products', [...currentProducts, ...extraProducts.filter((p) => !existingIds.has(p.id))]);
     }
   }
 
@@ -345,32 +533,32 @@ export class LocalRepo implements Repo {
 
   async ensureDefaultAdmin(): Promise<StaffUser> {
     const staff = this.list<StaffUser>('staff');
-    const existing = staff.find((s) => s.email === 'admin@solefulsoaks.id');
+    const existing = staff.find((s) => s.email === DEMO_ADMIN_EMAIL);
     if (existing) {
       if (!existing.active || !existing.plainPassword) {
         existing.active = true;
-        existing.plainPassword = 'admin12345';
+        existing.plainPassword = DEMO_ADMIN_PASS;
         this.save('staff', staff);
       }
       return existing;
     }
     const user: StaffUser = {
       id: uid(),
-      email: 'admin@solefulsoaks.id',
-      name: 'Rafi (Admin Solecare)',
+      email: DEMO_ADMIN_EMAIL,
+      name: 'Admin Demo KasirCuci',
       role: 'admin',
       active: true,
-      plainPassword: 'admin12345',
+      plainPassword: DEMO_ADMIN_PASS,
       createdAt: this.now(),
     };
     const salt = randomSalt();
-    const hash = await hashPassword('admin12345', salt);
+    const hash = await hashPassword(DEMO_ADMIN_PASS, salt);
     const creds = this.list<Credential>('credentials');
     creds.push({ userId: user.id, salt, hash });
     staff.push(user);
     this.save('staff', staff);
     this.save('credentials', creds);
-    this.audit(user, 'staff.setup', 'staff', user.id, 'Akun default admin diinisialisasi');
+    this.audit(user, 'staff.setup', 'staff', user.id, 'Akun demo admin diinisialisasi');
     return user;
   }
 
@@ -386,14 +574,14 @@ export class LocalRepo implements Repo {
     const e = email.trim().toLowerCase();
     let user = this.list<StaffUser>('staff').find((s) => s.email === e);
 
-    // Auto-provision default admin if friend logs in on a new device with demo credentials
-    if (!user && e === 'admin@solefulsoaks.id' && password === 'admin12345') {
+    // Auto-provision default admin if demo user signs in with demo credentials
+    if (!user && e === DEMO_ADMIN_EMAIL && password === DEMO_ADMIN_PASS) {
       user = await this.ensureDefaultAdmin();
     }
 
     const cred = user && this.list<Credential>('credentials').find((c) => c.userId === user.id);
     const isPlainMatch = Boolean(user?.plainPassword && user.plainPassword !== '••••••' && user.plainPassword === password);
-    const isDefaultAdminMatch = (e === 'admin@solefulsoaks.id' && password === 'admin12345' && (!user?.plainPassword || user.plainPassword === 'admin12345'));
+    const isDefaultAdminMatch = (e === DEMO_ADMIN_EMAIL && password === DEMO_ADMIN_PASS && (!user?.plainPassword || user.plainPassword === DEMO_ADMIN_PASS));
     const ok = isDefaultAdminMatch || isPlainMatch || (!!cred && (await hashPassword(password, cred.salt)) === cred.hash);
     if (!user || !ok) {
       this.audit(null, 'auth.failed', 'staff', null, `Login gagal untuk ${e}`, 'warning');
@@ -422,7 +610,7 @@ export class LocalRepo implements Repo {
     let changed = false;
     for (const s of staff) {
       if (!s.plainPassword) {
-        if (s.email === 'admin@solefulsoaks.id') s.plainPassword = 'admin12345';
+        if (s.email === DEMO_ADMIN_EMAIL) s.plainPassword = DEMO_ADMIN_PASS;
         else s.plainPassword = '••••••';
         changed = true;
       }

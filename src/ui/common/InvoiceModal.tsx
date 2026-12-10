@@ -4,6 +4,7 @@ import { InvoiceReceipt, type ReceiptTheme } from './InvoiceReceipt';
 import { ModalPortal } from './ModalPortal';
 import { downloadReceiptPDF } from '../../lib/pdf';
 import { displayCode, whatsappLink } from '../../lib/format';
+import { BRAND_NAME } from '../../lib/demoConfig';
 
 interface InvoiceModalProps {
   order: Order | PublicOrderView;
@@ -29,7 +30,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
     setDownloadSuccess(false);
     try {
       const safeCustomerName = customerName ? customerName.replace(/[^a-zA-Z0-9_-]/g, '_') : 'Customer';
-      const filename = `Nota-SolefulSoaks-${safeCustomerName}`;
+      const storeSlug = (settings?.businessName || BRAND_NAME).replace(/[^a-zA-Z0-9_-]/g, '');
+      const filename = `Nota-${storeSlug || 'KasirCuci'}-${safeCustomerName}`;
       await downloadReceiptPDF(receiptRef.current, filename);
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 3000);
@@ -40,10 +42,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
     }
   };
 
+  const storeName = settings?.businessName?.trim() || BRAND_NAME;
   const customerName = 'customerName' in order ? order.customerName : order.customerDisplayName;
   const customerPhone = 'customerPhone' in order ? order.customerPhone : null;
   const waTrackUrl = `${window.location.origin}/cek-pesanan?code=${order.code}`;
-  const waText = `Halo Kak ${customerName}, berikut nota digital pesanan perawatan sepatu di Soleful Soaks! Shoes Care (Kode: ${displayCode(order.code)}).\n\nPantau progres & nota online: ${waTrackUrl}\n\nTerima kasih telah mempercayakan sepatu Anda di Soleful Soaks!`;
+  const waText = `Halo Kak ${customerName}, berikut nota digital pesanan Anda di ${storeName} (Kode: ${displayCode(order.code)}).\n\nPantau progres & nota online: ${waTrackUrl}\n\nTerima kasih telah mempercayakan cucian Anda kepada kami!`;
   const waHref = customerPhone ? whatsappLink(customerPhone, waText) : null;
 
   return (

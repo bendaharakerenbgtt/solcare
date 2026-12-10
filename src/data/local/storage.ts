@@ -23,7 +23,7 @@ export class MemoryKV implements KV {
 }
 
 export class LocalStorageKV implements KV {
-  constructor(private prefix = 'soleful:') {}
+  constructor(private prefix = 'kasircuci:') {}
   get<T>(key: string): T | undefined {
     const v = localStorage.getItem(this.prefix + key);
     return v == null ? undefined : (JSON.parse(v) as T);
@@ -56,7 +56,7 @@ export class MemoryBlobStore implements BlobStore {
 
 export class IndexedDBBlobStore implements BlobStore {
   private dbp: Promise<IDBDatabase>;
-  constructor(name = 'soleful-photos') {
+  constructor(name = 'kasircuci-photos') {
     this.dbp = new Promise((resolve, reject) => {
       const req = indexedDB.open(name, 1);
       req.onupgradeneeded = () => req.result.createObjectStore('files');

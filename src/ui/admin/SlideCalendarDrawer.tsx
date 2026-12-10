@@ -4,6 +4,7 @@ import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { dateKey, isOpenDay } from '../../lib/dates';
 import { rupiah, STATUS_LABEL, displayCode, whatsappLink } from '../../lib/format';
+import { BRAND_NAME } from '../../lib/demoConfig';
 import { isLate } from '../../lib/estimation';
 import type { Order } from '../../data/types';
 
@@ -174,7 +175,7 @@ export const SlideCalendarDrawer: React.FC<SlideCalendarDrawerProps> = ({ isOpen
                 {selectedDateOrders.map((o) => {
                   const late = isLate(o, now) && o.status !== 'diambil';
                   const trackUrl = `${window.location.origin}/cek-pesanan?code=${o.code}`;
-                  const waText = `Halo Kak ${o.customerName}, info pesanan ${o.itemType || 'sepatu'} (${o.brand} ${o.model}) kode ${displayCode(o.code)} di Soleful Soaks! (${STATUS_LABEL[o.status]}).\n\nCek progres & nota pesanan Anda di: ${trackUrl}`;
+                  const waText = `Halo Kak ${o.customerName}, info pesanan ${o.itemType || 'cucian'} (${o.brand} ${o.model}) kode ${displayCode(o.code)} di ${settings?.businessName || BRAND_NAME} (${STATUS_LABEL[o.status]}).\n\nCek progres & nota pesanan Anda di: ${trackUrl}`;
                   const waUrl = whatsappLink(o.customerPhone, waText);
                   return (
                     <div

@@ -462,7 +462,7 @@ export const StaffAdminPage: React.FC = () => {
                   <span>Email Login *</span>
                   <input
                     type="email"
-                    placeholder="staf@solefulsoaks.id"
+                    placeholder="staf@kasircuci.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required

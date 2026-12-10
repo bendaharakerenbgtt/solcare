@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { repo } from '../../data';
 import type { Order, StatusHistoryEntry, EstimateHistoryEntry, Settings, OrderStatus } from '../../data/types';
 import { rupiah, displayCode, whatsappLink } from '../../lib/format';
+import { BRAND_LOGO, BRAND_NAME } from '../../lib/demoConfig';
 import { toLocalInput, fromLocalInput } from '../hooks';
 import { InvoiceModal } from '../common/InvoiceModal';
 import { ModalPortal } from '../common/ModalPortal';
@@ -211,11 +212,12 @@ export const OrderDetailPage: React.FC = () => {
   if (loading) return <div className="empty">Memuat detail pesanan...</div>;
   if (error || !order) return <div className="card alert error">{error || 'Pesanan tidak ditemukan'}</div>;
 
+  const storeName = settings?.businessName?.trim() || BRAND_NAME;
   const trackUrl = `${window.location.origin}/cek-pesanan?code=${order.code}`;
   const waMessage =
     order.status === 'selesai'
-      ? `Halo Kak ${order.customerName}, pesanan ${order.itemType} (${order.brand} ${order.model}) dengan kode TRX/${displayCode(order.code)} di Soleful Soaks! SUDAH SELESAI dan siap diambil. Total tagihan: ${rupiah(order.total)} (${order.payment.status === 'lunas' ? 'LUNAS' : 'Belum Lunas'}).\n\nCek nota & detail di: ${trackUrl}`
-      : `Halo Kak ${order.customerName}, terima kasih telah mempercayakan perawatan di Soleful Soaks! Kode pesanan Anda: TRX/${displayCode(order.code)} (Status: ${BILAS_STAGE_LABEL[order.status]}).\n\nPantau progres & nota di: ${trackUrl}`;
+      ? `Halo Kak ${order.customerName}, pesanan ${order.itemType} (${order.brand} ${order.model}) dengan kode ${displayCode(order.code)} di ${storeName} SUDAH SELESAI dan siap diambil. Total tagihan: ${rupiah(order.total)} (${order.payment.status === 'lunas' ? 'LUNAS' : 'Belum Lunas'}).\n\nCek nota & detail di: ${trackUrl}`
+      : `Halo Kak ${order.customerName}, terima kasih telah mempercayakan cucian di ${storeName}. Kode pesanan Anda: ${displayCode(order.code)} (Status: ${BILAS_STAGE_LABEL[order.status]}).\n\nPantau progres & nota di: ${trackUrl}`;
 
   const waCustomer = order.customerPhone && order.customerPhone !== '-' ? whatsappLink(order.customerPhone, waMessage) : null;
   const isLunas = order.payment.status === 'lunas';
@@ -274,12 +276,12 @@ export const OrderDetailPage: React.FC = () => {
         {/* Center Logo */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <img
-            src="/logo-color.jpg"
-            alt="Solecare Logo"
+            src={BRAND_LOGO}
+            alt={`Logo ${storeName}`}
             style={{ width: '24px', height: '24px', borderRadius: '6px', objectFit: 'cover' }}
           />
           <span style={{ fontWeight: 800, fontSize: '1.15rem', color: '#001b3a', letterSpacing: '-0.3px' }}>
-            solecare
+            {storeName}
           </span>
         </div>
 

@@ -1,6 +1,4 @@
-// Seed data. Prices & names come from the project brief.
-// Durations and workload weights marked "ASUMSI" are safe initial defaults that
-// the business can change from the dashboard (see docs/ASUMSI.md).
+// Seed data universal untuk demo portofolio KasirCuci (Laundry & Multi-Jasa Cuci).
 import type { Service, ServiceCategory, Settings } from './types';
 
 type SeedService = Omit<Service, 'id' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'active'> & { active?: boolean };
@@ -29,82 +27,125 @@ function svc(
   };
 }
 
-const REPAINT = { durationMinDays: 7, durationMaxDays: 14, workloadWeight: 3, terms: 'Estimasi khusus kategori repaint: 7–14 hari.' };
-
 export const SEED_SERVICES: SeedService[] = [
-  // Main
-  svc('main', 'Basic Clean', 35000, null, 'Pembersihan midsole, outsole, dan upper', { expressEligible: true }),
-  svc('main', 'Basic Clean — Leather & Suede', 40000, null, 'Varian bahan khusus (leather & suede)', { workloadWeight: 1.25 }),
-  svc('main', 'Deep Clean', 50000, null, 'Pembersihan insole, midsole, outsole, dan upper', { workloadWeight: 1.5, expressEligible: true }),
-  svc('main', 'Deep Clean — Leather & Suede', 55000, null, 'Varian bahan khusus (leather & suede)', { workloadWeight: 1.75 }),
-  svc('main', 'Heavy Clean', 75000, null, 'Untuk kondisi sangat kotor atau berlumpur', {
-    durationMinDays: 3,
-    durationMaxDays: 4,
-    workloadWeight: 2.5,
-    terms: 'Sepatu yang sangat kotor mungkin memerlukan pencucian ulang pada hari kedua.',
+  // Main (Laundry Harian & Satuan)
+  svc('main', 'Cuci Komplit Reguler (Kiloan)', 8000, null, 'Cuci, kering, setrika uap, dan lipat rapi per kg', {
+    expressEligible: true,
+    terms: 'Minimal 3 kg. Harga per kilogram.',
   }),
-  svc('main', 'Premium — White Canvas Only', 75000, 125000, 'Re-whitening upper dan unyellowing midsole', {
-    durationMinDays: 3,
-    durationMaxDays: 4,
-    workloadWeight: 2.5,
-    terms: 'Khusus sepatu canvas putih. Harga final ditentukan sesuai kondisi.',
+  svc('main', 'Cuci Kering Lipat (Kiloan)', 6000, null, 'Cuci bersih dan kering lipat siap pakai per kg', {
+    expressEligible: true,
+    workloadWeight: 0.75,
   }),
+  svc('main', 'Setrika Saja (Kiloan)', 5000, null, 'Setrika uap rapi + pewangi pakaian per kg', {
+    durationMinDays: 1,
+    durationMaxDays: 2,
+    workloadWeight: 0.5,
+  }),
+  svc('main', 'Cuci Satuan (Jas / Kebaya / Gaun)', 35000, 65000, 'Perawatan khusus pakaian formal & bahan sensitif', {
+    durationMinDays: 2,
+    durationMaxDays: 3,
+    workloadWeight: 1.5,
+    terms: 'Harga akhir disesuaikan dengan bahan dan detail pakaian.',
+  }),
+  svc('main', 'Bedcover & Selimut', 25000, 45000, 'Pencucian menyeluruh, pengeringan higienis, dan vakum rapi', {
+    durationMinDays: 2,
+    durationMaxDays: 3,
+    workloadWeight: 1.75,
+    terms: 'Harga bergantung ukuran (Single / Queen / King).',
+  }),
+
   // Express
-  svc('express', 'Express 24 Hours', 20000, null, 'Selesai dalam 24 jam', {
+  svc('express', 'Express 6 Jam', 15000, null, 'Prioritas kilat selesai dalam 6 jam', {
+    durationMinDays: 0,
+    durationMaxDays: 0,
+    workloadWeight: 0,
+    expressHours: 6,
+    terms: 'Tersedia untuk Cuci Komplit & Cuci Kering Lipat. Biaya ditambahkan ke layanan utama.',
+  }),
+  svc('express', 'Express 24 Jam', 10000, null, 'Selesai dalam 24 jam', {
     durationMinDays: 0,
     durationMaxDays: 0,
     workloadWeight: 0,
     expressHours: 24,
-    terms: 'Hanya untuk Basic Clean dan Deep Clean. Biaya ditambahkan pada harga layanan utama.',
+    terms: 'Berlaku untuk layanan utama bertanda Express.',
   }),
-  svc('express', 'Express 48 Hours', 10000, null, 'Selesai dalam 48 jam', {
+  svc('express', 'Express 48 Jam', 5000, null, 'Selesai dalam 48 jam', {
     durationMinDays: 0,
     durationMaxDays: 0,
     workloadWeight: 0,
     expressHours: 48,
-    terms: 'Hanya untuk Basic Clean dan Deep Clean. Biaya ditambahkan pada harga layanan utama.',
+    terms: 'Berlaku untuk layanan utama bertanda Express.',
   }),
-  // Additional
-  svc('additional', 'Unyellowing', 70000, null, 'Pemutihan bagian midsole yang menguning', { durationMinDays: 2, durationMaxDays: 3, workloadWeight: 1 }),
-  svc('additional', 'Reglue — kecil', 15000, null, 'Pengeleman ulang bagian yang terbuka', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.25 }),
-  svc('additional', 'Reglue — sedang', 30000, null, 'Pengeleman ulang bagian yang terbuka', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.5 }),
-  svc('additional', 'Reglue — luas/banyak', 50000, null, 'Pengeleman ulang bagian yang terbuka', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 1 }),
-  svc('additional', 'Water Repellent', 20000, null, 'Perlindungan terhadap air', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.25 }),
-  svc('additional', 'Anti Stain — kecil', 10000, null, 'Penanganan noda', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.25 }),
-  svc('additional', 'Anti Stain — sedang', 20000, null, 'Penanganan noda', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.5 }),
-  svc('additional', 'Anti Stain — besar/banyak', 30000, null, 'Penanganan noda', { durationMinDays: 0, durationMaxDays: 0, workloadWeight: 0.75 }),
-  svc('additional', 'Repaint Canvas Basic', 135000, null, 'Restorasi warna', REPAINT),
-  svc('additional', 'Canvas Recolor', 155000, null, 'Pewarnaan ulang', REPAINT),
-  svc('additional', 'Repaint Leather/Suede Basic', 155000, null, 'Restorasi warna', REPAINT),
-  svc('additional', 'Recolor Leather', 175000, null, 'Pewarnaan ulang', REPAINT),
-  svc('additional', 'Pattern', 200000, null, 'Pengerjaan pola', { ...REPAINT, workloadWeight: 4 }),
-  // Other
-  svc('other', 'Kids Shoes', 35000, null, 'Sepatu anak', { workloadWeight: 0.75, terms: 'Ukuran sampai 33.' }),
-  svc('other', 'Sandals / Wedges', 45000, null, 'Sandal dan wedges'),
-  svc('other', 'Hat', 35000, null, 'Topi'),
-  svc('other', 'Helmet', 50000, 75000, 'Helm', { durationMaxDays: 3, workloadWeight: 1.5 }),
-  svc('other', 'Bag', 55000, 125000, 'Tas', { durationMaxDays: 4, workloadWeight: 2 }),
+
+  // Additional (Perawatan Khusus)
+  svc('additional', 'Hilangkan Noda Membandel', 10000, 25000, 'Spotting khusus noda tinta, minyak, kopi, atau luntur', {
+    durationMinDays: 0,
+    durationMaxDays: 1,
+    workloadWeight: 0.5,
+  }),
+  svc('additional', 'Anti-Bakteri & Disinfektan', 10000, null, 'Pembilasan higienis untuk pakaian anak, handuk, dan sprei', {
+    durationMinDays: 0,
+    durationMaxDays: 0,
+    workloadWeight: 0.25,
+  }),
+  svc('additional', 'Pewangi Premium Extra', 8000, null, 'Tambahan parfum kain tahan lama pilihan aroma', {
+    durationMinDays: 0,
+    durationMaxDays: 0,
+    workloadWeight: 0.25,
+  }),
+  svc('additional', 'Pemutih Pakaian Putih', 15000, null, 'Mencerahkan kembali warna pakaian putih yang kusam', {
+    durationMinDays: 0,
+    durationMaxDays: 1,
+    workloadWeight: 0.5,
+  }),
+
+  // Other (Multi-Jasa Cuci Barang Lainnya)
+  svc('other', 'Cuci Sepatu (Deep Clean)', 45000, null, 'Pembersihan upper, midsole, outsole, dan insole', {
+    durationMinDays: 2,
+    durationMaxDays: 3,
+    workloadWeight: 1.5,
+  }),
+  svc('other', 'Cuci Tas / Ransel', 50000, 95000, 'Pembersihan dalam dan luar sesuai jenis bahan tas', {
+    durationMinDays: 2,
+    durationMaxDays: 4,
+    workloadWeight: 2,
+  }),
+  svc('other', 'Cuci Helm', 35000, 55000, 'Pembersihan busa dalam, visor, dan shell + anti-bau', {
+    durationMinDays: 2,
+    durationMaxDays: 3,
+    workloadWeight: 1.25,
+  }),
+  svc('other', 'Cuci Boneka', 25000, 60000, 'Cuci lembut & pengeringan total agar tetap mengembang', {
+    durationMinDays: 2,
+    durationMaxDays: 3,
+    workloadWeight: 1,
+  }),
+  svc('other', 'Cuci Karpet / Gorden', 40000, 120000, 'Pencucian menyeluruh bebas debu, tungau, dan bau apek', {
+    durationMinDays: 3,
+    durationMaxDays: 5,
+    workloadWeight: 2.5,
+  }),
 ];
 
 export function defaultSettings(now: string): Settings {
   return {
-    businessName: 'Soleful Soaks! Shoes Care',
-    tagline: 'Jasa perawatan & pembersihan sepatu, tas, topi, dan helm',
-    address: '',
-    whatsappNumber: '',
-    instagramUrl: 'https://www.instagram.com/soleful.soaks?obrf=MXRsZWc0OTFwanB1bA==',
-    whatsappTemplate: 'Halo Soleful Soaks!, saya ingin bertanya tentang pesanan dengan kode {kode}.',
-    dailyCapacity: 8.5,
-    // ASUMSI: jam kerja untuk perhitungan estimasi. Belum diberikan mitra.
-    openTime: '09:00',
-    closeTime: '18:00',
-    publicHoursText: '',
+    businessName: 'KasirCuci',
+    tagline: 'Sistem Kasir & Pelacakan Pesanan untuk Laundry, Cuci Sepatu, Tas, Helm & Karpet',
+    address: 'Jl. Contoh Usaha No. 12, Jakarta Selatan',
+    whatsappNumber: '6281200000000',
+    instagramUrl: '',
+    whatsappTemplate: 'Halo KasirCuci, saya ingin menanyakan status pesanan dengan kode {kode}.',
+    dailyCapacity: 15,
+    openTime: '08:00',
+    closeTime: '20:00',
+    publicHoursText: 'Senin - Minggu: 08.00 - 20.00 WIB (Contoh Jam Operasional)',
     closedWeekdays: [],
     holidays: [],
     estimateHorizonDays: 60,
-    priceDisclaimer: 'Harga merupakan referensi. Harga akhir dapat berubah berdasarkan kondisi barang setelah pengecekan di toko.',
+    priceDisclaimer: 'Harga di atas adalah contoh katalog demo. Pemilik usaha dapat mengubah nama layanan, harga, durasi, dan jam operasional langsung dari dashboard.',
     deliveryTerms:
-      '• Diantar Sendiri (Drop-off): Gratis langsung ke workshop\n• Free Antar Jemput (Maks. 3KM): Gratis untuk min. 2 pasang sepatu\n• Antar Jemput 1 Pasang (Maks. 3KM): +Rp 10.000\n• Antar Jemput (> 3KM): +Rp 20.000',
+      '• Diantar Sendiri (Drop-off): Gratis langsung ke counter outlet\n• Free Antar Jemput (Maks. 3KM): Gratis untuk transaksi minimal Rp 50.000\n• Antar Jemput Reguler (Maks. 3KM): +Rp 10.000\n• Antar Jemput Jarak Jauh (> 3KM): +Rp 20.000',
     trackingRequirePhoneSuffix: false,
     updatedAt: now,
   };
