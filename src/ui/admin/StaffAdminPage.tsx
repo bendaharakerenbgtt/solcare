@@ -37,7 +37,7 @@ export const StaffAdminPage: React.FC = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await repo.createStaff({ name, email, password, role });
+      await repo.createStaff({ name, email, password, role: isAdmin ? role : 'staff' });
       setModalOpen(false);
       setName('');
       setEmail('');
@@ -47,6 +47,8 @@ export const StaffAdminPage: React.FC = () => {
       alert(err instanceof Error ? err.message : 'Gagal membuat akun');
     }
   };
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const handleToggleActive = async (s: StaffUser) => {
     try {
@@ -146,7 +148,7 @@ export const StaffAdminPage: React.FC = () => {
                     {filtered.map((s) => {
                       const isPwVisible = visiblePwId === s.id;
                       const pwDisplay = s.plainPassword || 'admin12345';
-
+                      const isProtectedAdmin = !isAdmin && s.role === 'admin';
                       return (
                         <tr key={s.id}>
                           <td>
@@ -179,54 +181,58 @@ export const StaffAdminPage: React.FC = () => {
                             </div>
                           </td>
                           <td>
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                              <span
-                                className="mono"
-                                style={{
-                                  background: isPwVisible ? '#fef3c7' : '#f1f5f9',
-                                  border: isPwVisible ? '1px solid #fde68a' : '1px solid #e2e8f0',
-                                  color: isPwVisible ? '#92400e' : '#334155',
-                                  padding: '2px 8px',
-                                  borderRadius: '6px',
-                                  fontSize: '0.84rem',
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {isPwVisible ? pwDisplay : '••••••••'}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => togglePasswordVisibility(s.id)}
-                                title={isPwVisible ? 'Sembunyikan password' : 'Lihat password'}
-                                style={{
-                                  background: 'transparent',
-                                  border: 'none',
-                                  cursor: 'pointer',
-                                  fontSize: '0.85rem',
-                                  padding: '2px 4px',
-                                }}
-                              >
-                                {isPwVisible ? '🙈' : '👁️'}
-                              </button>
-                              {isPwVisible && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopy(pwDisplay, `pw-${s.id}`)}
-                                  title="Salin password"
+                            {isProtectedAdmin ? (
+                              <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>🔒 Terlindungi</span>
+                            ) : (
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <span
+                                  className="mono"
                                   style={{
-                                    background: '#ffffff',
-                                    border: '1px solid #cbd5e1',
+                                    background: isPwVisible ? '#fef3c7' : '#f1f5f9',
+                                    border: isPwVisible ? '1px solid #fde68a' : '1px solid #e2e8f0',
+                                    color: isPwVisible ? '#92400e' : '#334155',
+                                    padding: '2px 8px',
                                     borderRadius: '6px',
-                                    padding: '2px 6px',
-                                    fontSize: '0.68rem',
-                                    cursor: 'pointer',
-                                    color: '#475569',
+                                    fontSize: '0.84rem',
+                                    fontWeight: 700,
                                   }}
                                 >
-                                  {copiedEmail === `pw-${s.id}` ? '✓' : 'Salin'}
+                                  {isPwVisible ? pwDisplay : '••••••••'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => togglePasswordVisibility(s.id)}
+                                  title={isPwVisible ? 'Sembunyikan password' : 'Lihat password'}
+                                  style={{
+                                    background: 'transparent',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    fontSize: '0.85rem',
+                                    padding: '2px 4px',
+                                  }}
+                                >
+                                  {isPwVisible ? '🙈' : '👁️'}
                                 </button>
-                              )}
-                            </div>
+                                {isPwVisible && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(pwDisplay, `pw-${s.id}`)}
+                                    title="Salin password"
+                                    style={{
+                                      background: '#ffffff',
+                                      border: '1px solid #cbd5e1',
+                                      borderRadius: '6px',
+                                      padding: '2px 6px',
+                                      fontSize: '0.68rem',
+                                      cursor: 'pointer',
+                                      color: '#475569',
+                                    }}
+                                  >
+                                    {copiedEmail === `pw-${s.id}` ? '✓' : 'Salin'}
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </td>
                           <td>
                             <span className="badge teal" style={{ textTransform: 'uppercase', fontSize: '0.72rem' }}>
@@ -239,28 +245,49 @@ export const StaffAdminPage: React.FC = () => {
                             </span>
                           </td>
                           <td className="right">
-                            <button
-                              type="button"
-                              className="btn sm"
-                              style={{ background: '#001b3a', color: '#ffffff' }}
-                              onClick={() => {
-                                setPwdTarget(s);
-                                setPwdModalOpen(true);
-                                setNewPassword('');
-                                setShowPassword(false);
-                              }}
-                            >
-                              🔑 Ganti Password
-                            </button>
-                            {s.id !== currentUser?.id && (
-                              <button
-                                type="button"
-                                className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
-                                style={{ marginLeft: '6px' }}
-                                onClick={() => void handleToggleActive(s)}
+                            {isProtectedAdmin ? (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  background: '#f1f5f9',
+                                  border: '1px solid #cbd5e1',
+                                  color: '#475569',
+                                  padding: '4px 10px',
+                                  borderRadius: '8px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 700,
+                                }}
                               >
-                                {s.active ? 'Nonaktifkan' : 'Aktifkan'}
-                              </button>
+                                🔒 Akun Admin
+                              </span>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn sm"
+                                  style={{ background: '#001b3a', color: '#ffffff' }}
+                                  onClick={() => {
+                                    setPwdTarget(s);
+                                    setPwdModalOpen(true);
+                                    setNewPassword('');
+                                    setShowPassword(false);
+                                  }}
+                                >
+                                  🔑 Ganti Password
+                                </button>
+                                {s.id !== currentUser?.id && (
+                                  <button
+                                    type="button"
+                                    className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
+                                    style={{ marginLeft: '6px' }}
+                                    onClick={() => void handleToggleActive(s)}
+                                  >
+                                    {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                                  </button>
+                                )}
+                              </>
                             )}
                           </td>
                         </tr>
@@ -276,7 +303,7 @@ export const StaffAdminPage: React.FC = () => {
               {filtered.map((s) => {
                 const isPwVisible = visiblePwId === s.id;
                 const pwDisplay = s.plainPassword || 'admin12345';
-
+                const isProtectedAdmin = !isAdmin && s.role === 'admin';
                 return (
                   <div key={s.id} className="staff-mobile-card" style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px', background: '#ffffff', marginBottom: '12px' }}>
                     <div className="service-card-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -340,56 +367,60 @@ export const StaffAdminPage: React.FC = () => {
                         <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginBottom: '2px' }}>
                           Password Login:
                         </span>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                          <span
-                            className="mono"
-                            style={{
-                              background: isPwVisible ? '#fef3c7' : '#e2e8f0',
-                              color: isPwVisible ? '#92400e' : '#334155',
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              fontSize: '0.84rem',
-                              fontWeight: 700,
-                              wordBreak: 'break-all',
-                            }}
-                          >
-                            {isPwVisible ? pwDisplay : '••••••••'}
-                          </span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <button
-                              type="button"
-                              onClick={() => togglePasswordVisibility(s.id)}
+                        {isProtectedAdmin ? (
+                          <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>🔒 Terlindungi</span>
+                        ) : (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                            <span
+                              className="mono"
                               style={{
-                                background: '#ffffff',
-                                border: '1px solid #cbd5e1',
+                                background: isPwVisible ? '#fef3c7' : '#e2e8f0',
+                                color: isPwVisible ? '#92400e' : '#334155',
+                                padding: '2px 8px',
                                 borderRadius: '6px',
-                                padding: '3px 8px',
-                                fontSize: '0.72rem',
-                                cursor: 'pointer',
+                                fontSize: '0.84rem',
+                                fontWeight: 700,
+                                wordBreak: 'break-all',
                               }}
                             >
-                              {isPwVisible ? '🙈 Tutup' : '👁️ Lihat'}
-                            </button>
-                            {isPwVisible && (
+                              {isPwVisible ? pwDisplay : '••••••••'}
+                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <button
                                 type="button"
-                                onClick={() => handleCopy(pwDisplay, `pw-${s.id}`)}
+                                onClick={() => togglePasswordVisibility(s.id)}
                                 style={{
                                   background: '#ffffff',
                                   border: '1px solid #cbd5e1',
                                   borderRadius: '6px',
                                   padding: '3px 8px',
-                                  fontSize: '0.7rem',
-                                  fontWeight: 600,
+                                  fontSize: '0.72rem',
                                   cursor: 'pointer',
-                                  color: '#334155',
                                 }}
                               >
-                                {copiedEmail === `pw-${s.id}` ? '✓' : 'Salin'}
+                                {isPwVisible ? '🙈 Tutup' : '👁️ Lihat'}
                               </button>
-                            )}
+                              {isPwVisible && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(pwDisplay, `pw-${s.id}`)}
+                                  style={{
+                                    background: '#ffffff',
+                                    border: '1px solid #cbd5e1',
+                                    borderRadius: '6px',
+                                    padding: '3px 8px',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    color: '#334155',
+                                  }}
+                                >
+                                  {copiedEmail === `pw-${s.id}` ? '✓' : 'Salin'}
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginTop: '4px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
@@ -403,30 +434,51 @@ export const StaffAdminPage: React.FC = () => {
                     </div>
 
                     <div className="service-card-footer" style={{ marginTop: '10px' }}>
-                      <div className="service-card-actions" style={{ display: 'flex', gap: '8px' }}>
-                        <button
-                          type="button"
-                          className="btn sm"
-                          style={{ flex: 1, background: '#001b3a', color: '#ffffff', justifyContent: 'center' }}
-                          onClick={() => {
-                            setPwdTarget(s);
-                            setPwdModalOpen(true);
-                            setNewPassword('');
-                            setShowPassword(false);
-                          }}
-                        >
-                          🔑 Ganti Password
-                        </button>
-                        {s.id !== currentUser?.id && (
+                      {isProtectedAdmin ? (
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                              background: '#f1f5f9',
+                              border: '1px solid #cbd5e1',
+                              color: '#475569',
+                              padding: '5px 12px',
+                              borderRadius: '8px',
+                              fontSize: '0.76rem',
+                              fontWeight: 700,
+                            }}
+                          >
+                            🔒 Akun Admin (Terlindungi)
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="service-card-actions" style={{ display: 'flex', gap: '8px' }}>
                           <button
                             type="button"
-                            className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
-                            onClick={() => void handleToggleActive(s)}
+                            className="btn sm"
+                            style={{ flex: 1, background: '#001b3a', color: '#ffffff', justifyContent: 'center' }}
+                            onClick={() => {
+                              setPwdTarget(s);
+                              setPwdModalOpen(true);
+                              setNewPassword('');
+                              setShowPassword(false);
+                            }}
                           >
-                            {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                            🔑 Ganti Password
                           </button>
-                        )}
-                      </div>
+                          {s.id !== currentUser?.id && (
+                            <button
+                              type="button"
+                              className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
+                              onClick={() => void handleToggleActive(s)}
+                            >
+                              {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -480,9 +532,9 @@ export const StaffAdminPage: React.FC = () => {
                 </label>
                 <label className="field">
                   <span>Role Akses *</span>
-                  <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                    <option value="staff">Staff Operasional (Pengerjaan & Kasir)</option>
-                    <option value="admin">Administrator (Akses Penuh)</option>
+                  <select value={isAdmin ? role : 'staff'} onChange={(e) => setRole(e.target.value as Role)} disabled={!isAdmin}>
+                    <option value="staff">Staff Operasional (Pengerjaan &amp; Kasir)</option>
+                    {isAdmin && <option value="admin">Administrator (Akses Penuh)</option>}
                   </select>
                 </label>
               </div>
