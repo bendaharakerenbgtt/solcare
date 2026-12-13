@@ -158,11 +158,11 @@ export const LoginPage: React.FC = () => {
           )}
 
           <label className="field">
-            <span>Email *</span>
+            <span>Email / Username *</span>
             <input
-              type="email"
+              type="text"
               name="email"
-              autoComplete="email"
+              autoComplete="username"
               spellCheck={false}
               placeholder={DEMO_ADMIN_EMAIL}
               value={email}

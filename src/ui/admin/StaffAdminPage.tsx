@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { ModalPortal } from '../common/ModalPortal';
 
 export const StaffAdminPage: React.FC = () => {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, refresh } = useAuth();
   const { data: staffList, loading, reload } = useAsync(() => repo.listStaff(), []);
 
   const [search, setSearch] = useState('');
@@ -16,6 +16,12 @@ export const StaffAdminPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('staff');
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<StaffUser | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
   const [pwdTarget, setPwdTarget] = useState<StaffUser | null>(null);
@@ -32,7 +38,7 @@ export const StaffAdminPage: React.FC = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await repo.createStaff({ name, email, password, role });
+      await repo.createStaff({ name, email, password, role: isAdmin ? role : 'staff' });
       setModalOpen(false);
       setName('');
       setEmail('');
@@ -42,6 +48,8 @@ export const StaffAdminPage: React.FC = () => {
       alert(err instanceof Error ? err.message : 'Gagal membuat akun');
     }
   };
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const handleToggleActive = async (s: StaffUser) => {
     try {
@@ -65,6 +73,34 @@ export const StaffAdminPage: React.FC = () => {
     }
   };
 
+  const openEditModal = (s: StaffUser) => {
+    setEditTarget(s);
+    setEditName(s.name);
+    setEditEmail(s.email);
+    setEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editTarget) return;
+    setSavingEdit(true);
+    try {
+      await repo.updateStaff(editTarget.id, {
+        name: editName,
+        email: editEmail,
+      });
+      setEditModalOpen(false);
+      await reload();
+      if (editTarget.id === currentUser?.id) {
+        await refresh();
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Gagal memperbarui data pegawai');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const filtered = (staffList || []).filter((s) => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
@@ -75,9 +111,11 @@ export const StaffAdminPage: React.FC = () => {
     <div className="stack" style={{ gap: '16px' }}>
       <div className="admin-page-header">
         <h1>Akun Pegawai</h1>
-        <button type="button" className="btn sm" onClick={() => setModalOpen(true)}>
-          + Pegawai
-        </button>
+        {isAdmin && (
+          <button type="button" className="btn sm" onClick={() => setModalOpen(true)}>
+            + Pegawai
+          </button>
+        )}
       </div>
 
       <div className="card">
@@ -130,7 +168,7 @@ export const StaffAdminPage: React.FC = () => {
                   <thead>
                     <tr>
                       <th>Nama Pegawai</th>
-                      <th>Email (Akun Login)</th>
+                      <th>Username / Email Login</th>
                       <th>Status Keamanan</th>
                       <th>Role</th>
                       <th>Status</th>
@@ -139,6 +177,7 @@ export const StaffAdminPage: React.FC = () => {
                   </thead>
                   <tbody>
                     {filtered.map((s) => {
+                      const isProtectedAdmin = !isAdmin && s.role === 'admin';
                       return (
                         <tr key={s.id}>
                           <td>
@@ -199,28 +238,57 @@ export const StaffAdminPage: React.FC = () => {
                             </span>
                           </td>
                           <td className="right">
-                            <button
-                              type="button"
-                              className="btn sm"
-                              style={{ background: '#001b3a', color: '#ffffff' }}
-                              onClick={() => {
-                                setPwdTarget(s);
-                                setPwdModalOpen(true);
-                                setNewPassword('');
-                                setShowPassword(false);
-                              }}
-                            >
-                              🔑 Ganti Password
-                            </button>
-                            {s.id !== currentUser?.id && (
-                              <button
-                                type="button"
-                                className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
-                                style={{ marginLeft: '6px' }}
-                                onClick={() => void handleToggleActive(s)}
+                            {isProtectedAdmin ? (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  background: '#f1f5f9',
+                                  border: '1px solid #cbd5e1',
+                                  color: '#475569',
+                                  padding: '4px 10px',
+                                  borderRadius: '8px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 700,
+                                }}
                               >
-                                {s.active ? 'Nonaktifkan' : 'Aktifkan'}
-                              </button>
+                                🔒 Akun Admin
+                              </span>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn secondary sm"
+                                  style={{ marginRight: '6px' }}
+                                  onClick={() => openEditModal(s)}
+                                >
+                                  ✏️ Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn sm"
+                                  style={{ background: '#001b3a', color: '#ffffff' }}
+                                  onClick={() => {
+                                    setPwdTarget(s);
+                                    setPwdModalOpen(true);
+                                    setNewPassword('');
+                                    setShowPassword(false);
+                                  }}
+                                >
+                                  🔑 Ganti Password
+                                </button>
+                                {s.id !== currentUser?.id && (
+                                  <button
+                                    type="button"
+                                    className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
+                                    style={{ marginLeft: '6px' }}
+                                    onClick={() => void handleToggleActive(s)}
+                                  >
+                                    {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                                  </button>
+                                )}
+                              </>
                             )}
                           </td>
                         </tr>
@@ -234,6 +302,7 @@ export const StaffAdminPage: React.FC = () => {
             {/* Mobile Card View (Touch-friendly responsive) */}
             <div className="mobile-only-cards">
               {filtered.map((s) => {
+                const isProtectedAdmin = !isAdmin && s.role === 'admin';
                 return (
                   <div key={s.id} className="staff-mobile-card" style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px', background: '#ffffff', marginBottom: '12px' }}>
                     <div className="service-card-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -266,7 +335,7 @@ export const StaffAdminPage: React.FC = () => {
                       {/* Baris Email */}
                       <div>
                         <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginBottom: '2px' }}>
-                          Email Login:
+                          Username / Email Login:
                         </span>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <strong className="mono" style={{ fontSize: '0.86rem', color: '#001b3a', wordBreak: 'break-all' }}>
@@ -326,30 +395,58 @@ export const StaffAdminPage: React.FC = () => {
                     </div>
 
                     <div className="service-card-footer" style={{ marginTop: '10px' }}>
-                      <div className="service-card-actions" style={{ display: 'flex', gap: '8px' }}>
-                        <button
-                          type="button"
-                          className="btn sm"
-                          style={{ flex: 1, background: '#001b3a', color: '#ffffff', justifyContent: 'center' }}
-                          onClick={() => {
-                            setPwdTarget(s);
-                            setPwdModalOpen(true);
-                            setNewPassword('');
-                            setShowPassword(false);
-                          }}
-                        >
-                          🔑 Ganti Password
-                        </button>
-                        {s.id !== currentUser?.id && (
+                      {isProtectedAdmin ? (
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                              background: '#f1f5f9',
+                              border: '1px solid #cbd5e1',
+                              color: '#475569',
+                              padding: '5px 12px',
+                              borderRadius: '8px',
+                              fontSize: '0.76rem',
+                              fontWeight: 700,
+                            }}
+                          >
+                            🔒 Akun Admin (Terlindungi)
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="service-card-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
-                            className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
-                            onClick={() => void handleToggleActive(s)}
+                            className="btn secondary sm"
+                            onClick={() => openEditModal(s)}
                           >
-                            {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                            ✏️ Edit
                           </button>
-                        )}
-                      </div>
+                          <button
+                            type="button"
+                            className="btn sm"
+                            style={{ flex: 1, background: '#001b3a', color: '#ffffff', justifyContent: 'center' }}
+                            onClick={() => {
+                              setPwdTarget(s);
+                              setPwdModalOpen(true);
+                              setNewPassword('');
+                              setShowPassword(false);
+                            }}
+                          >
+                            🔑 Ganti Password
+                          </button>
+                          {s.id !== currentUser?.id && (
+                            <button
+                              type="button"
+                              className={`btn ${s.active ? 'danger' : 'secondary'} sm`}
+                              onClick={() => void handleToggleActive(s)}
+                            >
+                              {s.active ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -359,7 +456,7 @@ export const StaffAdminPage: React.FC = () => {
         )}
       </div>
 
-      {modalOpen && (
+      {isAdmin && modalOpen && (
         <ModalPortal>
         <div className="modal-backdrop">
           <div className="modal">
@@ -382,10 +479,10 @@ export const StaffAdminPage: React.FC = () => {
                   />
                 </label>
                 <label className="field">
-                  <span>Email Login *</span>
+                  <span>Username / Email Login *</span>
                   <input
-                    type="email"
-                    placeholder="staf@kasircuci.id"
+                    type="text"
+                    placeholder="kasir1 atau staf@kasircuci.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -403,9 +500,9 @@ export const StaffAdminPage: React.FC = () => {
                 </label>
                 <label className="field">
                   <span>Role Akses *</span>
-                  <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                    <option value="staff">Staff Operasional (Pengerjaan & Kasir)</option>
-                    <option value="admin">Administrator (Akses Penuh)</option>
+                  <select value={isAdmin ? role : 'staff'} onChange={(e) => setRole(e.target.value as Role)} disabled={!isAdmin}>
+                    <option value="staff">Staff Operasional (Pengerjaan &amp; Kasir)</option>
+                    {isAdmin && <option value="admin">Administrator (Akses Penuh)</option>}
                   </select>
                 </label>
               </div>
@@ -420,6 +517,57 @@ export const StaffAdminPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </ModalPortal>
+      )}
+
+      {editModalOpen && editTarget && (
+        <ModalPortal>
+          <div className="modal-backdrop" onClick={() => !savingEdit && setEditModalOpen(false)}>
+            <div className="modal" onClick={(e) => e.stopPropagation()}>
+              <header>
+                <h3>Edit Nama &amp; Username</h3>
+                <button type="button" className="x" disabled={savingEdit} onClick={() => setEditModalOpen(false)}>
+                  ✕
+                </button>
+              </header>
+              <form onSubmit={handleSaveEdit}>
+                <div className="body stack" style={{ gap: '14px' }}>
+                  <label className="field">
+                    <span>Nama Lengkap *</span>
+                    <input
+                      type="text"
+                      placeholder="Nama pegawai"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Username / Email Login *</span>
+                    <input
+                      type="text"
+                      placeholder="kasir1 atau nama@kasircuci.id"
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                      spellCheck={false}
+                      required
+                    />
+                    <span style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+                      Digunakan untuk masuk ke aplikasi kasir (boleh username tanpa @ maupun alamat email).
+                    </span>
+                  </label>
+                </div>
+                <footer>
+                  <button type="button" className="btn secondary" disabled={savingEdit} onClick={() => setEditModalOpen(false)}>
+                    Batal
+                  </button>
+                  <button type="submit" className="btn" disabled={savingEdit} style={{ background: '#001b3a' }}>
+                    {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  </button>
+                </footer>
+              </form>
+            </div>
+          </div>
         </ModalPortal>
       )}
 

@@ -1,0 +1,25 @@
+{
+  "name": "KasirCuci — Kasir & Admin",
+  "short_name": "KasirCuci",
+  "description": "Aplikasi kasir, pencatatan pesanan, dan manajemen operasional KasirCuci untuk Laundry & Multi-Jasa Cuci.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#001b3a",
+  "icons": [
+    {
+      "src": "/kasircuci-logo.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/kasircuci-logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

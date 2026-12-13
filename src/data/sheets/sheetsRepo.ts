@@ -5,6 +5,7 @@
 import type {
   Announcement,
   Customer,
+  DeliveryOption,
   Fragrance,
   ID,
   Order,
@@ -52,12 +53,15 @@ interface AuthScriptResponse {
 const VALID_CATEGORIES = new Set<string>(['main', 'express', 'additional', 'other']);
 const TOKEN_KV_KEY = 'sheet_auth_token';
 const HAS_STAFF_KV_KEY = 'sheet_has_staff';
+const SYNC_INTERVAL_MS = 45_000;
 
 export class SheetsRepo extends LocalRepo implements Repo {
   private sheetKv: KV;
   private scriptUrl: string;
   private syncPromise: Promise<void> | null = null;
   private lastSyncAt = 0;
+  private fullHistoryLoaded = false;
+  private archivedOrdersAvailable = false;
 
   constructor(kv: KV, blobs: BlobStore, scriptUrl: string) {
     super(kv, blobs);
@@ -263,9 +267,11 @@ export class SheetsRepo extends LocalRepo implements Repo {
    * Uses `readAll` when authenticated with a valid server token,
    * or `readPublic` (catalog, announcements, public settings only) for public visitors.
    */
-  async syncFromSheet(): Promise<void> {
+  async syncFromSheet(opts?: { includeAllOrders?: boolean }): Promise<void> {
     if (!this.scriptUrl) return;
     if (this.syncPromise) return this.syncPromise;
+
+    const wantAll = Boolean(opts?.includeAllOrders || this.fullHistoryLoaded);
 
     this.syncPromise = (async () => {
       try {
@@ -274,15 +280,22 @@ export class SheetsRepo extends LocalRepo implements Repo {
           ? await this.callScript<{ ok?: boolean; error?: string; data?: Record<string, unknown> }>({
               action: 'readAll',
               token,
+              includeAllOrders: wantAll,
             })
           : await this.callScript<{ ok?: boolean; error?: string; data?: Record<string, unknown> }>({
               action: 'readPublic',
             });
 
         if (json && json.ok && json.data) {
-          const { orders, services, staff, announcements, settings, customers, fragrances, products, hasStaff } = json.data;
+          const { orders, services, staff, announcements, settings, customers, fragrances, products, hasStaff, hasArchivedOrders } = json.data;
           if (typeof hasStaff === 'boolean') {
             this.sheetKv.set(HAS_STAFF_KV_KEY, hasStaff);
+          }
+          if (wantAll) {
+            this.fullHistoryLoaded = true;
+            this.archivedOrdersAvailable = false;
+          } else if (typeof hasArchivedOrders === 'boolean') {
+            this.archivedOrdersAvailable = hasArchivedOrders;
           }
           const nowIso = new Date().toISOString();
 
@@ -404,6 +417,20 @@ export class SheetsRepo extends LocalRepo implements Repo {
             };
             const rawWa = rawSettings.whatsappNumber != null ? String(rawSettings.whatsappNumber).trim() : cur.whatsappNumber;
             const whatsappNumber = rawWa && rawWa.startsWith('8') ? '0' + rawWa : rawWa;
+            const parsedDeliveryOptions: DeliveryOption[] | undefined = Array.isArray(rawSettings.deliveryOptions)
+              ? rawSettings.deliveryOptions
+                  .map((item, idx) => {
+                    const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+                    const title = String(obj.title || '').trim();
+                    const key = String(obj.key || `del-${idx}`).trim();
+                    const sub = obj.sub ? String(obj.sub).trim() : undefined;
+                    const extraFee = Math.max(0, Number(obj.extraFee) || 0);
+                    const minShoesRaw = Number(obj.minShoes);
+                    const minShoes = Number.isFinite(minShoesRaw) && minShoesRaw > 0 ? Math.floor(minShoesRaw) : undefined;
+                    return { key, title, sub, extraFee, minShoes };
+                  })
+                  .filter((d) => d.key && d.title)
+              : undefined;
             const merged: Settings = {
               ...cur,
               ...(rawSettings as Partial<Settings>),
@@ -419,6 +446,10 @@ export class SheetsRepo extends LocalRepo implements Repo {
                 rawSettings.deliveryTerms != null && String(rawSettings.deliveryTerms).trim()
                   ? String(rawSettings.deliveryTerms)
                   : cur.deliveryTerms,
+              deliveryOptions:
+                parsedDeliveryOptions && parsedDeliveryOptions.length > 0
+                  ? parsedDeliveryOptions
+                  : cur.deliveryOptions,
               trackingRequirePhoneSuffix:
                 rawSettings.trackingRequirePhoneSuffix !== undefined
                   ? rawSettings.trackingRequirePhoneSuffix === true || rawSettings.trackingRequirePhoneSuffix === 'true'
@@ -644,11 +675,24 @@ export class SheetsRepo extends LocalRepo implements Repo {
     return super.currentUser();
   }
 
+  hasArchivedOrders(): boolean {
+    return this.archivedOrdersAvailable;
+  }
+
+  async loadFullOrderHistory(): Promise<void> {
+    this.fullHistoryLoaded = true;
+    this.archivedOrdersAvailable = false;
+    if (this.syncPromise) {
+      await this.syncPromise;
+    }
+    await this.syncFromSheet({ includeAllOrders: true });
+  }
+
   // -----------------------------------------------------------------
   // OVERRIDES: Orders
   // -----------------------------------------------------------------
   override async listOrders(): Promise<Order[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listOrders();
@@ -725,7 +769,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Services
   // -----------------------------------------------------------------
   override async listServices(includeInactive = false): Promise<Service[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listServices(includeInactive);
@@ -748,7 +792,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Fragrances & Products
   // -----------------------------------------------------------------
   override async listFragrances(includeInactive = false): Promise<Fragrance[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listFragrances(includeInactive);
@@ -768,7 +812,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   }
 
   override async listProducts(includeInactive = false): Promise<Product[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listProducts(includeInactive);
@@ -791,7 +835,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Customers
   // -----------------------------------------------------------------
   override async listCustomers(): Promise<Customer[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listCustomers();
@@ -814,7 +858,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Staff & Password
   // -----------------------------------------------------------------
   override async listStaff(): Promise<StaffUser[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listStaff();
@@ -834,13 +878,16 @@ export class SheetsRepo extends LocalRepo implements Repo {
 
   override async updateStaff(
     id: ID,
-    patch: Partial<Pick<StaffUser, 'name' | 'role' | 'active'>>,
+    patch: Partial<Pick<StaffUser, 'name' | 'email' | 'role' | 'active'>>,
   ): Promise<StaffUser> {
     const user = await super.updateStaff(id, patch);
     this.lastSyncAt = Date.now();
     const { plainPassword: _omit, ...safeStaff } = user;
     void _omit;
-    await this.callScript({ action: 'saveStaff', staff: safeStaff });
+    const res = await this.callScript({ action: 'saveStaff', staff: safeStaff });
+    if (res && !res.ok) {
+      throw new Error((res as { message?: string }).message || 'Gagal memperbarui data pegawai di server.');
+    }
     return safeStaff;
   }
 
@@ -857,14 +904,14 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Announcements
   // -----------------------------------------------------------------
   override async listAnnouncements(): Promise<Announcement[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listAnnouncements();
   }
 
   override async listPublicAnnouncements(): Promise<Announcement[]> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.listPublicAnnouncements();
@@ -887,7 +934,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
   // OVERRIDES: Settings
   // -----------------------------------------------------------------
   override async getSettings(): Promise<Settings> {
-    if (Date.now() - this.lastSyncAt > 15_000) {
+    if (Date.now() - this.lastSyncAt > SYNC_INTERVAL_MS) {
       void this.syncFromSheet();
     }
     return super.getSettings();

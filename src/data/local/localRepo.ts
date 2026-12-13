@@ -116,7 +116,9 @@ function validatePassword(pw: string) {
 
 function validEmail(e: string): string {
   const s = e.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) throw new Error('Format email tidak valid.');
+  if (!s || /\s/.test(s) || s.length < 3) {
+    throw new Error('Username / email login minimal 3 karakter dan tanpa spasi.');
+  }
   return s;
 }
 
@@ -621,21 +623,43 @@ export class LocalRepo implements Repo {
 
   async createStaff(input: { name: string; email: string; password: string; role: Role }) {
     const me = await this.requireStaff();
+    if (me.role !== 'admin') {
+      throw new Error('Hanya Administrator yang dapat menambah akun pegawai baru.');
+    }
     const u = await this.insertStaff(input);
     this.audit(me, 'staff.create', 'staff', u.id, `Akun ${u.email} dibuat`);
     return u;
   }
 
-  async updateStaff(id: ID, patch: Partial<Pick<StaffUser, 'name' | 'role' | 'active'>>) {
+  async updateStaff(id: ID, patch: Partial<Pick<StaffUser, 'name' | 'email' | 'role' | 'active'>>) {
     const me = await this.requireStaff();
     const rows = this.list<StaffUser>('staff');
     const i = rows.findIndex((r) => r.id === id);
     if (i < 0) throw new Error('Akun tidak ditemukan.');
+    if (me.role !== 'admin' && rows[i].role === 'admin') {
+      throw new Error('Staff tidak memiliki izin untuk mengubah atau menonaktifkan akun Admin.');
+    }
+    if (me.role !== 'admin' && patch.role === 'admin') {
+      throw new Error('Staff tidak memiliki izin untuk memberikan role Admin.');
+    }
     if (patch.active === false && id === me.id) throw new Error('Tidak dapat menonaktifkan akun sendiri.');
-    rows[i] = { ...rows[i], ...patch };
+
+    const normalizedPatch: Partial<StaffUser> = { ...patch };
+    if (patch.name !== undefined) {
+      normalizedPatch.name = req(patch.name, 'Nama wajib diisi.');
+    }
+    if (patch.email !== undefined) {
+      const cleanEmail = validEmail(patch.email);
+      if (rows.some((r) => r.id !== id && r.email === cleanEmail)) {
+        throw new Error('Username / email sudah digunakan akun lain.');
+      }
+      normalizedPatch.email = cleanEmail;
+    }
+
+    rows[i] = { ...rows[i], ...normalizedPatch };
     if (!rows.some((r) => r.active)) throw new Error('Minimal harus ada satu akun aktif.');
     this.save('staff', rows);
-    this.audit(me, 'staff.update', 'staff', id, JSON.stringify(patch));
+    this.audit(me, 'staff.update', 'staff', id, JSON.stringify(normalizedPatch));
     return rows[i];
   }
 
@@ -647,6 +671,9 @@ export class LocalRepo implements Repo {
     const creds = this.list<Credential>('credentials');
     const c = creds.find((x) => x.userId === id);
     if (!u && !c) throw new Error('Akun tidak ditemukan.');
+    if (me.role !== 'admin' && u?.role === 'admin') {
+      throw new Error('Staff tidak memiliki izin untuk mengubah kata sandi akun Admin.');
+    }
 
     const salt = randomSalt();
     const hash = await hashPassword(newPassword, salt);

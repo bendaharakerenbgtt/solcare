@@ -68,6 +68,48 @@ describe('LocalRepo', () => {
       await repo.setupFirstAdmin({ name: 'Admin', email: 'admin@example.com', password: 'rahasia123' });
     });
 
+    it('staff cannot deactivate admin or change admin password', async () => {
+      const admin = (await repo.currentUser())!;
+      await repo.createStaff({ name: 'Kasir', email: 'kasir@example.com', password: 'password123', role: 'staff' });
+      await repo.signOut();
+      await repo.signIn('kasir@example.com', 'password123');
+
+      await expect(repo.updateStaff(admin.id, { active: false })).rejects.toThrow();
+      await expect(repo.changePassword(admin.id, 'newpass123')).rejects.toThrow();
+      await expect(
+        repo.createStaff({ name: 'Rogue', email: 'rogue@example.com', password: 'password123', role: 'admin' }),
+      ).rejects.toThrow();
+      await expect(
+        repo.createStaff({ name: 'Baru', email: 'baru@example.com', password: 'password123', role: 'staff' }),
+      ).rejects.toThrow();
+    });
+
+    it('updates staff name and username/email and allows sign-in with new username', async () => {
+      const kasir = await repo.createStaff({
+        name: 'Kasir Lama',
+        email: 'kasirlama@example.com',
+        password: 'password123',
+        role: 'staff',
+      });
+      await repo.createStaff({
+        name: 'Kasir Lain',
+        email: 'kasirlain',
+        password: 'password123',
+        role: 'staff',
+      });
+
+      await expect(repo.updateStaff(kasir.id, { email: 'kasirlain' })).rejects.toThrow(/sudah digunakan/);
+
+      const updated = await repo.updateStaff(kasir.id, { name: 'Kasir Baru', email: 'kasirbaru' });
+      expect(updated.name).toBe('Kasir Baru');
+      expect(updated.email).toBe('kasirbaru');
+
+      await repo.signOut();
+      const signed = await repo.signIn('kasirbaru', 'password123');
+      expect(signed.id).toBe(kasir.id);
+      expect(signed.name).toBe('Kasir Baru');
+    });
+
     it('creates order with price snapshot, payment and history', async () => {
       const o = await repo.createOrder(await draft());
       expect(o.total).toBe(8000);
@@ -199,6 +241,17 @@ describe('LocalRepo', () => {
       const s = await repo.updateSettings({ dailyCapacity: 30 });
       expect(s.dailyCapacity).toBe(30);
       await expect(repo.updateSettings({ closedWeekdays: [0, 1, 2, 3, 4, 5, 6] })).rejects.toThrow();
+    });
+
+    it('delivery options are editable and persisted via settings', async () => {
+      const customDelivery = [
+        { key: 'dropoff', title: 'Antar Sendiri', extraFee: 0 },
+        { key: 'kurir_vip', title: 'Kurir VIP', sub: 'Maks 5KM', extraFee: 15000, minShoes: 2 },
+      ];
+      const updated = await repo.updateSettings({ deliveryOptions: customDelivery });
+      expect(updated.deliveryOptions).toEqual(customDelivery);
+      const reloaded = await repo.getSettings();
+      expect(reloaded.deliveryOptions).toEqual(customDelivery);
     });
 
     it('public announcements respect status and dates', async () => {

@@ -1,5 +1,12 @@
 // Seed data universal untuk demo portofolio KasirCuci (Laundry & Multi-Jasa Cuci).
-import type { Service, ServiceCategory, Settings } from './types';
+import type { DeliveryOption, Service, ServiceCategory, Settings } from './types';
+
+export const DEFAULT_DELIVERY_OPTIONS: DeliveryOption[] = [
+  { key: 'dropoff', title: 'Diantar Sendiri (Drop-off)', sub: 'Antar & ambil langsung ke counter outlet', extraFee: 0 },
+  { key: 'free_pickup_min2', title: 'Free Antar Jemput (Maks. 3KM)', sub: 'Gratis untuk minimal 2 item / transaksi Rp 50.000', extraFee: 0, minShoes: 2 },
+  { key: 'pickup_10k', title: 'Antar Jemput (+Rp 10.000)', sub: 'Radius maksimal 3KM reguler', extraFee: 10000 },
+  { key: 'pickup_20k', title: 'Antar Jemput (+Rp 20.000)', sub: 'Jarak di atas 3KM', extraFee: 20000 },
+];
 
 type SeedService = Omit<Service, 'id' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'active'> & { active?: boolean };
 
@@ -146,6 +153,7 @@ export function defaultSettings(now: string): Settings {
     priceDisclaimer: 'Harga di atas adalah contoh katalog demo. Pemilik usaha dapat mengubah nama layanan, harga, durasi, dan jam operasional langsung dari dashboard.',
     deliveryTerms:
       '• Diantar Sendiri (Drop-off): Gratis langsung ke counter outlet\n• Free Antar Jemput (Maks. 3KM): Gratis untuk transaksi minimal Rp 50.000\n• Antar Jemput Reguler (Maks. 3KM): +Rp 10.000\n• Antar Jemput Jarak Jauh (> 3KM): +Rp 20.000',
+    deliveryOptions: DEFAULT_DELIVERY_OPTIONS,
     trackingRequirePhoneSuffix: false,
     updatedAt: now,
   };

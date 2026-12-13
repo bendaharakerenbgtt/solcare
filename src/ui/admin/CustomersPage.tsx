@@ -627,7 +627,7 @@ export const CustomersPage: React.FC = () => {
         /* CUSTOMER LIST VIEW (Persis Bilas Screenshot 3)           */
         /* ======================================================== */
         <div className="stack" style={{ gap: '12px' }}>
-          {/* Top Bar: Back, solecare, XLS */}
+          {/* Top Bar: Back, Soleful Soaks!, XLS */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
             <Link
               to="/admin"
