@@ -9,6 +9,17 @@ export const BRAND_SLOGAN_ACCENT = 'RAPI';
 
 export const BRAND_LOGO = `${import.meta.env.BASE_URL}kasircuci-logo.svg`;
 
+const rawDemoMode = (import.meta.env.VITE_DEMO_MODE || '').trim().toLowerCase();
+const hasGoogleScript = Boolean((import.meta.env.VITE_GOOGLE_SCRIPT_URL || '').trim());
+const isForcedLocal = (import.meta.env.VITE_DATA_MODE || '').trim().toLowerCase() === 'local';
+
+export const IS_DEMO_MODE =
+  rawDemoMode === 'true'
+    ? true
+    : rawDemoMode === 'false'
+      ? false
+      : isForcedLocal || !hasGoogleScript;
+
 export const DEMO_ADMIN_EMAIL = 'demo@kasircuci.id';
 export const DEMO_ADMIN_PASS = 'demo12345';
 

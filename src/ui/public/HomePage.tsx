@@ -16,6 +16,7 @@ import {
   BRAND_SLOGAN_LEFT,
   BRAND_SLOGAN_STRIKE,
   DEMO_TRACK_CODES,
+  IS_DEMO_MODE,
 } from '../../lib/demoConfig';
 import { displayCode } from '../../lib/format';
 import {
@@ -335,28 +336,30 @@ export const HomePage: React.FC = () => {
                   </button>
                 </form>
 
-                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>Coba demo:</span>
-                  {DEMO_TRACK_CODES.slice(0, 2).map((item) => (
-                    <button
-                      key={item.code}
-                      type="button"
-                      onClick={() => navigate(`/cek-pesanan?code=${encodeURIComponent(item.code)}`)}
-                      style={{
-                        background: '#f1f5f9',
-                        border: '1px solid #cbd5e1',
-                        borderRadius: '999px',
-                        padding: '2px 9px',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        color: '#001b3a',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {displayCode(item.code)} ({item.label})
-                    </button>
-                  ))}
-                </div>
+                {IS_DEMO_MODE && (
+                  <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>Coba demo:</span>
+                    {DEMO_TRACK_CODES.slice(0, 2).map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => navigate(`/cek-pesanan?code=${encodeURIComponent(item.code)}`)}
+                        style={{
+                          background: '#f1f5f9',
+                          border: '1px solid #cbd5e1',
+                          borderRadius: '999px',
+                          padding: '2px 9px',
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          color: '#001b3a',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {displayCode(item.code)} ({item.label})
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </section>

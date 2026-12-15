@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { repo } from '../../data';
 import type { OrderStatus, PublicOrderView, ServiceCategory } from '../../data/types';
 import { displayCode, rupiah } from '../../lib/format';
-import { BRAND_NAME, DEMO_TRACK_CODES } from '../../lib/demoConfig';
+import { BRAND_NAME, DEMO_TRACK_CODES, IS_DEMO_MODE } from '../../lib/demoConfig';
 import { useAsync } from '../hooks';
 import { InvoiceModal } from '../common/InvoiceModal';
 import { ModalPortal } from '../common/ModalPortal';
@@ -334,33 +334,35 @@ export const TrackOrderPage: React.FC = () => {
           )}
         </form>
 
-        <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>Coba Kode Demo:</span>
-          {DEMO_TRACK_CODES.map((item) => (
-            <button
-              key={item.code}
-              type="button"
-              onClick={() => {
-                const formatted = displayCode(item.code);
-                setCode(formatted);
-                setSearchParams({ code: item.code });
-                void doTrack(item.code, phoneSuffix);
-              }}
-              style={{
-                background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                borderRadius: '999px',
-                padding: '3px 10px',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                color: '#001b3a',
-                cursor: 'pointer',
-              }}
-            >
-              {displayCode(item.code)} • {item.label}
-            </button>
-          ))}
-        </div>
+        {IS_DEMO_MODE && (
+          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>Coba Kode Demo:</span>
+            {DEMO_TRACK_CODES.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => {
+                  const formatted = displayCode(item.code);
+                  setCode(formatted);
+                  setSearchParams({ code: item.code });
+                  void doTrack(item.code, phoneSuffix);
+                }}
+                style={{
+                  background: '#f1f5f9',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '999px',
+                  padding: '3px 10px',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  color: '#001b3a',
+                  cursor: 'pointer',
+                }}
+              >
+                {displayCode(item.code)} • {item.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ======================================================== */}

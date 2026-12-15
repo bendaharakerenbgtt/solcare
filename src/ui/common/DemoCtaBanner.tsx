@@ -1,5 +1,5 @@
 import React from 'react';
-import { BRAND_NAME, getSalesWhatsappUrl, resetDemoStorage } from '../../lib/demoConfig';
+import { IS_DEMO_MODE, getSalesWhatsappUrl, resetDemoStorage } from '../../lib/demoConfig';
 import { WhatsAppIcon } from './Icons';
 
 interface DemoCtaBannerProps {
@@ -7,6 +7,8 @@ interface DemoCtaBannerProps {
 }
 
 export const DemoCtaBanner: React.FC<DemoCtaBannerProps> = ({ variant = 'public' }) => {
+  if (!IS_DEMO_MODE) return null;
+
   const handleReset = () => {
     if (window.confirm('Reset seluruh data demo kembali ke kondisi awal?')) {
       resetDemoStorage();
@@ -56,7 +58,7 @@ export const DemoCtaBanner: React.FC<DemoCtaBannerProps> = ({ variant = 'public'
           </button>
         </div>
         <p style={{ margin: '0 0 10px', fontSize: '0.78rem', lineHeight: 1.4, color: '#e2e8f0' }}>
-          Mau {BRAND_NAME} dipasang pakai nama, logo &amp; harga usaha Anda?
+          Bayar sekali, pakai selamanya tanpa biaya bulanan. Data masuk Google Sheets Anda sendiri.
         </p>
         <a
           href={getSalesWhatsappUrl('dashboard')}
@@ -120,7 +122,7 @@ export const DemoCtaBanner: React.FC<DemoCtaBannerProps> = ({ variant = 'public'
             MODE DEMO
           </span>
           <span style={{ color: '#e2e8f0' }}>
-            Simulasi {BRAND_NAME} — ingin sistem ini untuk usaha cuci Anda?
+            Bayar sekali (tanpa biaya bulanan) · Data 100% di Google Sheets Anda sendiri
           </span>
         </div>
 

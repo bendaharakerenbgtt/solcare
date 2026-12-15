@@ -7,6 +7,7 @@ import {
   BRAND_NAME,
   DEMO_ADMIN_EMAIL,
   DEMO_ADMIN_PASS,
+  IS_DEMO_MODE,
   getSalesWhatsappUrl,
 } from '../../lib/demoConfig';
 
@@ -74,68 +75,71 @@ export const LoginPage: React.FC = () => {
             <img src={BRAND_LOGO} alt={`Logo ${BRAND_NAME}`} />
           </div>
           <h2 style={{ fontSize: '1.55rem', marginBottom: '4px' }}>
-            {needsSetup ? 'Inisialisasi Akun Admin' : `Demo Kasir ${BRAND_NAME}`}
+            {needsSetup ? 'Inisialisasi Akun Admin' : IS_DEMO_MODE ? `Demo Kasir ${BRAND_NAME}` : 'Login Admin'}
           </h2>
           <p className="small muted" style={{ margin: 0 }}>
             {needsSetup
               ? 'Belum ada akun terdaftar. Daftarkan akun Administrator pertama Anda.'
-              : 'Masuk untuk mencoba dashboard kasir, antrean, kalender & laporan bisnis.'}
+              : IS_DEMO_MODE
+                ? 'Masuk untuk mencoba dashboard kasir, antrean, kalender & laporan bisnis.'
+                : 'Masuk untuk mengelola pesanan, antrean, dan laporan usaha.'}
           </p>
         </div>
 
-        {/* Tombol Login Cepat 1-Klik untuk Demo Portofolio */}
-        <div
-          style={{
-            marginBottom: '18px',
-            padding: '12px',
-            borderRadius: '12px',
-            background: '#f8fafc',
-            border: '1px solid #cbd5e1',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#001b3a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Coba Langsung Tanpa Daftar
-            </span>
-            <span style={{ fontSize: '0.72rem', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '12px', fontWeight: 700 }}>
-              1-Klik Akses
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleQuickDemo}
-            disabled={loading || demoLoading}
+        {IS_DEMO_MODE && (
+          <div
             style={{
-              width: '100%',
-              height: '44px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              background: '#001b3a',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '0.92rem',
-              fontWeight: 700,
-              cursor: loading || demoLoading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 2px 6px rgba(0, 27, 58, 0.2)',
+              marginBottom: '18px',
+              padding: '12px',
+              borderRadius: '12px',
+              background: '#f8fafc',
+              border: '1px solid #cbd5e1',
             }}
           >
-            {demoLoading ? (
-              'Menyiapkan Sesi Demo…'
-            ) : (
-              <>
-                <span>⚡</span>
-                <span>Masuk Demo Kasir (1-Klik)</span>
-              </>
-            )}
-          </button>
-          <p className="small muted" style={{ fontSize: '0.73rem', textAlign: 'center', marginTop: '6px', marginBottom: 0 }}>
-            Langsung masuk sebagai Admin Demo ({DEMO_ADMIN_EMAIL}).
-          </p>
-        </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#001b3a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Coba Langsung Tanpa Daftar
+              </span>
+              <span style={{ fontSize: '0.72rem', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '12px', fontWeight: 700 }}>
+                1-Klik Akses
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleQuickDemo}
+              disabled={loading || demoLoading}
+              style={{
+                width: '100%',
+                height: '44px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                background: '#001b3a',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                cursor: loading || demoLoading ? 'not-allowed' : 'pointer',
+                boxShadow: '0 2px 6px rgba(0, 27, 58, 0.2)',
+              }}
+            >
+              {demoLoading ? (
+                'Menyiapkan Sesi Demo…'
+              ) : (
+                <>
+                  <span>⚡</span>
+                  <span>Masuk Demo Kasir (1-Klik)</span>
+                </>
+              )}
+            </button>
+            <p className="small muted" style={{ fontSize: '0.73rem', textAlign: 'center', marginTop: '6px', marginBottom: 0 }}>
+              Langsung masuk sebagai Admin Demo ({DEMO_ADMIN_EMAIL}).
+            </p>
+          </div>
+        )}
 
         {error && (
           <div className="alert error" style={{ marginBottom: '16px' }}>
@@ -164,7 +168,7 @@ export const LoginPage: React.FC = () => {
               name="email"
               autoComplete="username"
               spellCheck={false}
-              placeholder={DEMO_ADMIN_EMAIL}
+              placeholder={IS_DEMO_MODE ? DEMO_ADMIN_EMAIL : 'admin@toko.id'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -184,8 +188,8 @@ export const LoginPage: React.FC = () => {
             />
           </label>
 
-          <button type="submit" className="btn secondary" disabled={loading || demoLoading} style={{ marginTop: '4px', height: '42px', fontSize: '0.92rem' }}>
-            {loading ? 'Memproses…' : needsSetup ? 'Buat Akun Administrator' : 'Masuk Manual'}
+          <button type="submit" className={IS_DEMO_MODE ? 'btn secondary' : 'btn primary'} disabled={loading || demoLoading} style={{ marginTop: '4px', height: '42px', fontSize: '0.92rem' }}>
+            {loading ? 'Memproses…' : needsSetup ? 'Buat Akun Administrator' : IS_DEMO_MODE ? 'Masuk Manual' : 'Masuk'}
           </button>
         </form>
 
@@ -193,15 +197,17 @@ export const LoginPage: React.FC = () => {
           <Link to="/" className="small muted" style={{ textDecoration: 'none' }}>
             ← Website Pelanggan
           </Link>
-          <a
-            href={getSalesWhatsappUrl('login')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="small"
-            style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}
-          >
-            Order via WhatsApp →
-          </a>
+          {IS_DEMO_MODE && (
+            <a
+              href={getSalesWhatsappUrl('login')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="small"
+              style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}
+            >
+              Order via WhatsApp →
+            </a>
+          )}
         </div>
       </div>
     </div>
