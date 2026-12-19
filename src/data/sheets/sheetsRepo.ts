@@ -330,6 +330,7 @@ export class SheetsRepo extends LocalRepo implements Repo {
                 id: String(s.id || `svc-${idx}`),
                 name: String(s.name || '').trim(),
                 category: (VALID_CATEGORIES.has(String(s.category)) ? String(s.category) : 'main') as ServiceCategory,
+                unit: (s.unit === 'kg' ? 'kg' : 'item') as 'item' | 'kg',
                 description: String(s.description || ''),
                 terms: String(s.terms || ''),
                 priceMin: Number(s.priceMin) || 0,

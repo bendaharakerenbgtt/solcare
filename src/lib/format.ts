@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentMethod, PaymentStatus, Service, ServiceCategory } from '../data/types';
+import type { OrderStatus, PaymentMethod, PaymentStatus, Service, ServiceCategory, ServiceUnit } from '../data/types';
 export { displayCode } from './code';
 
 export function rupiah(n: number | null | undefined): string {
@@ -6,10 +6,18 @@ export function rupiah(n: number | null | undefined): string {
   return 'Rp' + v.toLocaleString('id-ID');
 }
 
-export function priceLabel(s: Pick<Service, 'priceMin' | 'priceMax' | 'category'>): string {
+export function priceLabel(s: Pick<Service, 'priceMin' | 'priceMax' | 'category' | 'unit'>): string {
   const prefix = s.category === 'express' ? '+' : '';
-  if (s.priceMax != null && s.priceMax > s.priceMin) return `${prefix}${rupiah(s.priceMin)}–${rupiah(s.priceMax).replace('Rp', '')}`;
-  return prefix + rupiah(s.priceMin);
+  const suffix = s.unit === 'kg' ? ' / kg' : '';
+  if (s.priceMax != null && s.priceMax > s.priceMin) {
+    return `${prefix}${rupiah(s.priceMin)}–${rupiah(s.priceMax).replace('Rp', '')}${suffix}`;
+  }
+  return prefix + rupiah(s.priceMin) + suffix;
+}
+
+export function formatQty(qty: number, unit?: ServiceUnit): string {
+  const formatted = Number.isInteger(qty) ? String(qty) : qty.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  return unit === 'kg' ? `${formatted} kg` : `${formatted}x`;
 }
 
 export function durationLabel(s: Pick<Service, 'durationMinDays' | 'durationMaxDays' | 'expressHours'>): string {

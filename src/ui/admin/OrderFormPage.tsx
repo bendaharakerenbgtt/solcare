@@ -4,7 +4,7 @@ import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import type { OrderInput } from '../../data/repo';
 import { DEFAULT_DELIVERY_OPTIONS, SEED_SERVICES } from '../../data/seed';
-import type { DeliveryOption, Order, ServiceCategory } from '../../data/types';
+import type { DeliveryOption, Order, ServiceCategory, ServiceUnit } from '../../data/types';
 import { rupiah } from '../../lib/format';
 import { InvoiceModal } from '../common/InvoiceModal';
 import { ModalPortal } from '../common/ModalPortal';
@@ -40,6 +40,7 @@ interface SelectedServiceItem {
   serviceId: string;
   category: string; // 'Main Services' | 'Express Services' | 'Additional Services' | 'Other Services'
   rawCategory: ServiceCategory;
+  unit: ServiceUnit;
   name: string;
   price: number;
   durationDays: number;
@@ -54,6 +55,7 @@ interface ServiceDef {
   id: string;
   category: string;
   rawCategory: ServiceCategory;
+  unit: ServiceUnit;
   name: string;
   price: number;
   priceMax?: number | null;
@@ -143,48 +145,58 @@ export const OrderFormPage: React.FC = () => {
   const resizeShoes = (list: ShoeDetail[], qty: number): ShoeDetail[] =>
     Array.from({ length: Math.max(1, qty) }, (_, i) => list[i] || { brand: '', notes: '' });
 
-  const setModalQtySafe = (nextQty: number) => {
-    const clamped = Math.max(1, nextQty);
+  const setModalQtySafe = (nextQty: number, unitOverride?: ServiceUnit) => {
+    const unit = unitOverride ?? activeModalSvc?.unit ?? 'item';
+    if (unit === 'kg') {
+      const clampedKg = Math.max(0.5, Math.round(nextQty * 10) / 10);
+      setModalQty(clampedKg);
+      setModalShoes((prev) => resizeShoes(prev, 1));
+      setActiveShoeTab(0);
+      return;
+    }
+    const clamped = Math.max(1, Math.round(nextQty));
     setModalQty(clamped);
     setModalShoes((prev) => resizeShoes(prev, clamped));
     setActiveShoeTab((prev) => Math.min(prev, clamped - 1));
   };
 
-  // Open modal Tambah Layanan Satuan (Image 2)
+  // Open modal Tambah Layanan (Satuan / Kiloan)
   const handleOpenAddModal = (svc: ServiceDef) => {
     const existing = selectedItems.find((x) => x.serviceId === svc.id);
     const qty = existing ? existing.qty : 1;
     setActiveModalSvc(svc);
     setModalQty(qty);
+    const tabCount = svc.unit === 'kg' ? 1 : Math.max(1, Math.round(qty));
     if (existing) {
       const seedList =
         existing.shoeDetails && existing.shoeDetails.length > 0
           ? existing.shoeDetails
           : [{ brand: existing.itemBrand || '', notes: existing.notes || '' }];
-      setModalShoes(resizeShoes(seedList, qty));
+      setModalShoes(resizeShoes(seedList, tabCount));
     } else {
-      setModalShoes([{ brand: generalShoeName || '', notes: '' }]);
+      setModalShoes([{ brand: svc.unit === 'kg' ? '' : (generalShoeName || ''), notes: '' }]);
     }
     setActiveShoeTab(0);
   };
 
-  // Save from Tambah Layanan Satuan modal into basket
+  // Save from Tambah Layanan modal into basket
   const handleSaveModalItem = () => {
     if (!activeModalSvc) return;
 
-    const cleanedShoes = resizeShoes(modalShoes, modalQty).map((s) => ({
+    const isKg = activeModalSvc.unit === 'kg';
+    const tabCount = isKg ? 1 : Math.max(1, Math.round(modalQty));
+    const cleanedShoes = resizeShoes(modalShoes, tabCount).map((s) => ({
       brand: s.brand.trim(),
       notes: s.notes.trim(),
     }));
     const firstBrand = cleanedShoes.find((s) => s.brand)?.brand || '';
     const firstNote = cleanedShoes.find((s) => s.notes)?.notes || '';
 
-    if (firstBrand && !generalShoeName.trim()) {
+    if (firstBrand && !isKg && !generalShoeName.trim()) {
       setGeneralShoeName(firstBrand);
     }
 
     if (modalQty <= 0) {
-      // Remove if qty is 0
       setSelectedItems((prev) => prev.filter((x) => x.serviceId !== activeModalSvc.id));
     } else {
       setSelectedItems((prev) => {
@@ -194,6 +206,7 @@ export const OrderFormPage: React.FC = () => {
           serviceId: activeModalSvc.id,
           category: activeModalSvc.category,
           rawCategory: activeModalSvc.rawCategory,
+          unit: activeModalSvc.unit,
           name: activeModalSvc.name,
           price: activeModalSvc.price,
           durationDays: activeModalSvc.days,
@@ -228,12 +241,16 @@ export const OrderFormPage: React.FC = () => {
       return prev
         .map((it) => {
           if (it.serviceId === serviceId) {
-            const nextQty = it.qty + delta;
+            const step = it.unit === 'kg' ? 0.5 : 1;
+            const nextQty = Math.round((it.qty + delta * step) * 10) / 10;
             if (nextQty <= 0) return null;
             return {
               ...it,
               qty: nextQty,
-              shoeDetails: resizeShoes(it.shoeDetails || [{ brand: it.itemBrand || '', notes: it.notes || '' }], nextQty),
+              shoeDetails:
+                it.unit === 'kg'
+                  ? resizeShoes(it.shoeDetails || [{ brand: it.itemBrand || '', notes: it.notes || '' }], 1)
+                  : resizeShoes(it.shoeDetails || [{ brand: it.itemBrand || '', notes: it.notes || '' }], Math.round(nextQty)),
             };
           }
           return it;
@@ -302,13 +319,22 @@ export const OrderFormPage: React.FC = () => {
         const consumedItemIndices = new Set<number>();
         setSelectedItems(
           ord.services.map((s, idx) => {
-            const qty = s.priceMin > 0 ? Math.max(1, Math.round(s.price / s.priceMin)) : 1;
+            const unit: ServiceUnit = s.unit === 'kg' || /kiloan/i.test(s.name) ? 'kg' : 'item';
+            const qty =
+              s.qty && s.qty > 0
+                ? s.qty
+                : s.priceMin > 0
+                  ? unit === 'kg'
+                    ? Math.max(0.5, Math.round((s.price / s.priceMin) * 10) / 10)
+                    : Math.max(1, Math.round(s.price / s.priceMin))
+                  : 1;
+            const tabCount = unit === 'kg' ? 1 : Math.max(1, Math.round(qty));
             const matchedShoes: ShoeDetail[] = [];
             (ord.items || []).forEach((it, itemIdx) => {
               if (consumedItemIndices.has(itemIdx)) return;
               const matchesSvc =
                 it.model === s.name || it.services?.some((sv) => sv.serviceId === s.serviceId || sv.name === s.name);
-              if (matchesSvc && matchedShoes.length < qty) {
+              if (matchesSvc && matchedShoes.length < tabCount) {
                 consumedItemIndices.add(itemIdx);
                 matchedShoes.push({
                   brand: it.brand || '',
@@ -318,12 +344,13 @@ export const OrderFormPage: React.FC = () => {
             });
             const fallbackBrand = ord.items?.[idx]?.brand || (ord.brand === 'Sepatu Pelanggan' ? '' : ord.brand) || '';
             const fallbackNotes = ord.items?.[idx]?.conditionNotes || '';
-            const shoeDetails = Array.from({ length: qty }, (_, i) => matchedShoes[i] || { brand: i === 0 ? fallbackBrand : '', notes: i === 0 ? fallbackNotes : '' });
+            const shoeDetails = Array.from({ length: tabCount }, (_, i) => matchedShoes[i] || { brand: i === 0 ? fallbackBrand : '', notes: i === 0 ? fallbackNotes : '' });
             return {
               id: `edit-${idx}-${s.serviceId || idx}`,
               serviceId: s.serviceId || `svc-${idx}`,
               category: CAT_MAP[s.category] || 'Main Services',
               rawCategory: s.category,
+              unit,
               name: s.name,
               price: s.priceMin || s.price,
               durationDays: s.durationMinDays || 2,
@@ -343,7 +370,7 @@ export const OrderFormPage: React.FC = () => {
   }, [editOrderId]);
 
   const totalAmount = useMemo(() => {
-    let sum = selectedItems.reduce((acc, it) => acc + it.price * it.qty, 0);
+    let sum = selectedItems.reduce((acc, it) => acc + Math.round(it.price * it.qty), 0);
     sum += activeDelivery.extraFee;
     return sum;
   }, [selectedItems, activeDelivery]);
@@ -396,7 +423,9 @@ export const OrderFormPage: React.FC = () => {
         return {
           serviceId: matched?.id || s.serviceId,
           name: s.name,
-          price: s.price * s.qty,
+          unit: s.unit,
+          qty: s.qty,
+          price: Math.round(s.price * s.qty),
           priceMin: s.price,
           priceMax: matched?.priceMax ?? null,
           category: s.rawCategory,
@@ -412,12 +441,43 @@ export const OrderFormPage: React.FC = () => {
         generalShoeName.trim() ||
         selectedItems.flatMap((s) => s.shoeDetails || []).find((sh) => sh.brand)?.brand ||
         selectedItems.find((s) => s.itemBrand)?.itemBrand ||
-        'Sepatu Pelanggan';
+        (firstItem.unit === 'kg' ? 'Laundry Kiloan' : 'Item Pelanggan');
 
       const expandedItems: Order['items'] = [];
       let itemSeq = 1;
       selectedItems.forEach((s) => {
-        for (let i = 0; i < s.qty; i++) {
+        if (s.unit === 'kg') {
+          const bagDetail = s.shoeDetails?.[0];
+          const bagLabel = bagDetail?.brand?.trim() || 'Laundry Kiloan';
+          const bagNotes = bagDetail?.notes?.trim() || extraNotes;
+          const lineTotal = Math.round(s.price * s.qty);
+          expandedItems.push({
+            id: `item-${itemSeq++}`,
+            itemType: s.category,
+            brand: bagLabel,
+            model: `${s.name} (${s.qty.toLocaleString('id-ID')} kg)`,
+            color: '',
+            conditionNotes: bagNotes,
+            services: [
+              {
+                serviceId: s.serviceId,
+                name: s.name,
+                unit: 'kg',
+                qty: s.qty,
+                price: lineTotal,
+                priceMin: s.price,
+                priceMax: null,
+                category: s.rawCategory,
+                workloadWeight: s.qty,
+                durationMinDays: s.durationDays,
+                durationMaxDays: s.durationDays,
+                expressHours: s.expressHours ?? null,
+              },
+            ],
+          });
+          return;
+        }
+        for (let i = 0; i < Math.round(s.qty); i++) {
           const shoe = s.shoeDetails?.[i];
           const shoeBrand = shoe?.brand?.trim() || (s.qty > 1 ? `${primaryShoeName} #${i + 1}` : primaryShoeName);
           const shoeNotes = shoe?.notes?.trim() || extraNotes;
@@ -432,6 +492,8 @@ export const OrderFormPage: React.FC = () => {
               {
                 serviceId: s.serviceId,
                 name: s.name,
+                unit: 'item',
+                qty: 1,
                 price: s.price,
                 priceMin: s.price,
                 priceMax: null,
@@ -510,6 +572,7 @@ export const OrderFormPage: React.FC = () => {
       id: 'id' in s && typeof s.id === 'string' ? s.id : `seed-${idx}`,
       category: CAT_MAP[s.category] || 'Main Services',
       rawCategory: s.category,
+      unit: s.unit === 'kg' || /kiloan/i.test(s.name) ? 'kg' : 'item',
       name: s.name,
       price: s.priceMin,
       priceMax: s.priceMax,
@@ -551,20 +614,22 @@ export const OrderFormPage: React.FC = () => {
 
   const formatSvcPrice = (svc: ServiceDef) => {
     const prefix = svc.rawCategory === 'express' ? '+' : '';
+    const suffix = svc.unit === 'kg' ? ' / kg' : '';
     if (svc.priceMax && svc.priceMax > svc.price) {
-      return `${prefix}${svc.price.toLocaleString('id-ID')} - ${svc.priceMax.toLocaleString('id-ID')}`;
+      return `${prefix}${svc.price.toLocaleString('id-ID')} - ${svc.priceMax.toLocaleString('id-ID')}${suffix}`;
     }
-    return `${prefix}${svc.price.toLocaleString('id-ID')}`;
+    return `${prefix}${svc.price.toLocaleString('id-ID')}${suffix}`;
   };
 
   const formatSvcDuration = (svc: ServiceDef) => {
     if (svc.expressHours) {
       return `${svc.expressHours} Jam • Express`;
     }
+    const unitLabel = svc.unit === 'kg' ? 'Kiloan (Per Kg)' : 'Satuan';
     if (svc.daysMax && svc.daysMax > svc.days) {
-      return `${svc.days}–${svc.daysMax} Hari • Satuan`;
+      return `${svc.days}–${svc.daysMax} Hari • ${unitLabel}`;
     }
-    return `${svc.days} Hari • Satuan`;
+    return `${svc.days} Hari • ${unitLabel}`;
   };
 
   return (
@@ -829,7 +894,7 @@ export const OrderFormPage: React.FC = () => {
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#0f172a' }}>
-                Tambah Layanan Satuan
+                {activeModalSvc.unit === 'kg' ? 'Tambah Layanan Kiloan' : 'Tambah Layanan Satuan'}
               </h3>
               <button
                 type="button"
@@ -840,8 +905,8 @@ export const OrderFormPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Service Title & Counter Row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+            {/* Service Title & Counter / Weight Input Row */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '14px' }}>
               <div>
                 <strong style={{ display: 'block', fontSize: '0.92rem', textTransform: 'uppercase', color: '#0f172a' }}>
                   {activeModalSvc.name}
@@ -851,39 +916,109 @@ export const OrderFormPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Counter Pill */}
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  border: '1.5px solid #001b3a',
-                  borderRadius: '999px',
-                  padding: '2px 10px',
-                  gap: '12px',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setModalQtySafe(modalQty - 1)}
-                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+              {activeModalSvc.unit === 'kg' ? (
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setModalQtySafe(modalQty - 0.5, 'kg')}
+                    style={{
+                      border: '1.5px solid #001b3a',
+                      background: '#f8fafc',
+                      color: '#001b3a',
+                      borderRadius: '8px',
+                      padding: '4px 8px',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    -0.5
+                  </button>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      border: '1.5px solid #001b3a',
+                      borderRadius: '10px',
+                      padding: '2px 8px',
+                      background: '#ffffff',
+                    }}
+                  >
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.5"
+                      value={modalQty}
+                      onChange={(e) => {
+                        const parsed = parseFloat(e.target.value);
+                        if (!Number.isNaN(parsed) && parsed > 0) {
+                          setModalQtySafe(parsed, 'kg');
+                        }
+                      }}
+                      style={{
+                        width: '54px',
+                        border: 'none',
+                        outline: 'none',
+                        textAlign: 'center',
+                        fontWeight: 800,
+                        fontSize: '0.92rem',
+                        color: '#001b3a',
+                        background: 'transparent',
+                      }}
+                    />
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>kg</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalQtySafe(modalQty + 0.5, 'kg')}
+                    style={{
+                      border: '1.5px solid #001b3a',
+                      background: '#f8fafc',
+                      color: '#001b3a',
+                      borderRadius: '8px',
+                      padding: '4px 8px',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    +0.5
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    border: '1.5px solid #001b3a',
+                    borderRadius: '999px',
+                    padding: '2px 10px',
+                    gap: '12px',
+                  }}
                 >
-                  <MinusIcon size={14} color="#001b3a" />
-                </button>
-                <span style={{ fontWeight: 800, fontSize: '0.92rem', minWidth: '16px', textAlign: 'center', color: '#001b3a' }}>
-                  {modalQty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setModalQtySafe(modalQty + 1)}
-                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
-                >
-                  <PlusIcon size={14} color="#001b3a" />
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalQtySafe(modalQty - 1, 'item')}
+                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                  >
+                    <MinusIcon size={14} color="#001b3a" />
+                  </button>
+                  <span style={{ fontWeight: 800, fontSize: '0.92rem', minWidth: '16px', textAlign: 'center', color: '#001b3a' }}>
+                    {modalQty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setModalQtySafe(modalQty + 1, 'item')}
+                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                  >
+                    <PlusIcon size={14} color="#001b3a" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* Tab Pill per Sepatu (Muncul saat qty >= 2 agar bebas scroll) */}
-            {modalQty > 1 && (
+            {/* Tab Pill per Item (Hanya untuk layanan satuan saat qty >= 2) */}
+            {activeModalSvc.unit !== 'kg' && modalQty > 1 && (
               <div
                 style={{
                   display: 'flex',
@@ -930,20 +1065,27 @@ export const OrderFormPage: React.FC = () => {
               </div>
             )}
 
-            {/* Field: Nama / Merk Sepatu */}
+            {/* Field: Nama / Isi Barang */}
             <div style={{ marginBottom: '14px' }}>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#001b3a', marginBottom: '4px' }}>
-                Nama / Merk Sepatu{modalQty > 1 ? ` #${activeShoeTab + 1}` : ''}
+                {activeModalSvc.unit === 'kg'
+                  ? 'Isi Kantong / Jumlah Potong (Opsional)'
+                  : `Nama / Merk Barang${modalQty > 1 ? ` #${activeShoeTab + 1}` : ''}`}
               </label>
               <input
                 type="text"
-                placeholder="Misalnya : Nike Air Jordan 1 / Converse 70s"
-                value={modalShoes[activeShoeTab]?.brand || ''}
+                placeholder={
+                  activeModalSvc.unit === 'kg'
+                    ? 'Misalnya : 14 potong baju harian, 2 handuk'
+                    : 'Misalnya : Nike Air Jordan 1 / Tas Ransel / Helm'
+                }
+                value={modalShoes[activeModalSvc.unit === 'kg' ? 0 : activeShoeTab]?.brand || ''}
                 onChange={(e) => {
                   const val = e.target.value;
+                  const idx = activeModalSvc.unit === 'kg' ? 0 : activeShoeTab;
                   setModalShoes((prev) => {
-                    const next = resizeShoes(prev, modalQty);
-                    next[activeShoeTab] = { ...next[activeShoeTab], brand: val };
+                    const next = resizeShoes(prev, activeModalSvc.unit === 'kg' ? 1 : Math.round(modalQty));
+                    next[idx] = { ...next[idx], brand: val };
                     return next;
                   });
                 }}
@@ -963,17 +1105,22 @@ export const OrderFormPage: React.FC = () => {
             {/* Field: Keterangan */}
             <div style={{ marginBottom: '14px' }}>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                Keterangan{modalQty > 1 ? ` #${activeShoeTab + 1}` : ''}
+                Keterangan{activeModalSvc.unit !== 'kg' && modalQty > 1 ? ` #${activeShoeTab + 1}` : ''}
               </label>
               <input
                 type="text"
-                placeholder="Misalnya : Upper kotor pekat, insole kuning"
-                value={modalShoes[activeShoeTab]?.notes || ''}
+                placeholder={
+                  activeModalSvc.unit === 'kg'
+                    ? 'Misalnya : Pisah baju putih, lipat rapi, tanpa setrika kaos'
+                    : 'Misalnya : Upper kotor pekat, noda di kerah'
+                }
+                value={modalShoes[activeModalSvc.unit === 'kg' ? 0 : activeShoeTab]?.notes || ''}
                 onChange={(e) => {
                   const val = e.target.value;
+                  const idx = activeModalSvc.unit === 'kg' ? 0 : activeShoeTab;
                   setModalShoes((prev) => {
-                    const next = resizeShoes(prev, modalQty);
-                    next[activeShoeTab] = { ...next[activeShoeTab], notes: val };
+                    const next = resizeShoes(prev, activeModalSvc.unit === 'kg' ? 1 : Math.round(modalQty));
+                    next[idx] = { ...next[idx], notes: val };
                     return next;
                   });
                 }}
@@ -989,8 +1136,10 @@ export const OrderFormPage: React.FC = () => {
             </div>
 
             {/* Total Harga */}
-            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0f172a', marginBottom: '18px' }}>
-              Total Harga : {(activeModalSvc.price * modalQty).toLocaleString('id-ID')}
+            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a', marginBottom: '18px' }}>
+              {activeModalSvc.unit === 'kg'
+                ? `${modalQty.toLocaleString('id-ID')} kg × ${rupiah(activeModalSvc.price)} = ${rupiah(Math.round(activeModalSvc.price * modalQty))}`
+                : `Total Harga : ${rupiah(Math.round(activeModalSvc.price * modalQty))}`}
             </div>
 
             {/* Bottom Actions: Trash & Simpan */}
@@ -1380,6 +1529,7 @@ export const OrderFormPage: React.FC = () => {
                           id: it.serviceId,
                           category: it.category,
                           rawCategory: it.rawCategory,
+                          unit: it.unit,
                           name: it.name,
                           price: it.price,
                           days: it.durationDays,
@@ -1420,7 +1570,7 @@ export const OrderFormPage: React.FC = () => {
                         )
                       )}
                       <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                        {it.price.toLocaleString('id-ID')} • {it.expressHours ? `${it.expressHours} Jam` : `${it.durationDays} Hari`} • Tap untuk edit detail
+                        {it.price.toLocaleString('id-ID')}{it.unit === 'kg' ? '/kg' : ''} • {it.expressHours ? `${it.expressHours} Jam` : `${it.durationDays} Hari`} • Tap untuk edit detail
                       </span>
                     </div>
                   </div>
@@ -1443,8 +1593,8 @@ export const OrderFormPage: React.FC = () => {
                     >
                       <MinusIcon size={12} color="#001b3a" />
                     </button>
-                    <span style={{ fontWeight: 800, fontSize: '0.85rem', minWidth: '14px', textAlign: 'center', color: '#001b3a' }}>
-                      {it.qty}
+                    <span style={{ fontWeight: 800, fontSize: '0.85rem', minWidth: '14px', textAlign: 'center', color: '#001b3a', whiteSpace: 'nowrap' }}>
+                      {it.unit === 'kg' ? `${it.qty.toLocaleString('id-ID')} kg` : it.qty}
                     </span>
                     <button
                       type="button"

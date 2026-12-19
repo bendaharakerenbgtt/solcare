@@ -37,14 +37,17 @@ function svc(
 export const SEED_SERVICES: SeedService[] = [
   // Main (Laundry Harian & Satuan)
   svc('main', 'Cuci Komplit Reguler (Kiloan)', 8000, null, 'Cuci, kering, setrika uap, dan lipat rapi per kg', {
+    unit: 'kg',
     expressEligible: true,
     terms: 'Minimal 3 kg. Harga per kilogram.',
   }),
   svc('main', 'Cuci Kering Lipat (Kiloan)', 6000, null, 'Cuci bersih dan kering lipat siap pakai per kg', {
+    unit: 'kg',
     expressEligible: true,
     workloadWeight: 0.75,
   }),
   svc('main', 'Setrika Saja (Kiloan)', 5000, null, 'Setrika uap rapi + pewangi pakaian per kg', {
+    unit: 'kg',
     durationMinDays: 1,
     durationMaxDays: 2,
     workloadWeight: 0.5,

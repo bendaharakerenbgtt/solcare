@@ -47,21 +47,30 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
 
   const itemsToDisplay: DisplayItem[] = [];
 
+  const formatServiceLineName = (s: { name: string; unit?: 'item' | 'kg'; qty?: number; priceMin?: number }) => {
+    if (s.unit === 'kg' && s.qty && s.qty > 0) {
+      return s.priceMin != null
+        ? `${s.name} (${s.qty.toLocaleString('id-ID')} kg × ${formatCurrency(s.priceMin)})`
+        : `${s.name} (${s.qty.toLocaleString('id-ID')} kg)`;
+    }
+    return s.name;
+  };
+
   if (order.items && order.items.length > 0) {
     order.items.forEach((it) => {
-      const header = `${it.brand} ${it.model}${it.color ? ` (${it.color})` : ''}`.trim() || it.itemType || 'Sepatu';
+      const header = `${it.brand} ${it.model}${it.color ? ` (${it.color})` : ''}`.trim() || it.itemType || 'Item';
       const itemNote = it.conditionNotes?.trim();
       itemsToDisplay.push({
         header,
         notes: itemNote && itemNote !== 'Kondisi standar' ? itemNote : undefined,
-        services: it.services.map((s) => ({ name: s.name, price: s.price })),
+        services: it.services.map((s) => ({ name: formatServiceLineName(s), price: s.price })),
       });
     });
   } else {
-    const header = `${order.brand} ${order.model}${order.color ? ` (${order.color})` : ''}`.trim() || order.itemType || 'Sepatu';
+    const header = `${order.brand} ${order.model}${order.color ? ` (${order.color})` : ''}`.trim() || order.itemType || 'Item';
     itemsToDisplay.push({
       header,
-      services: (order.services || []).map((s) => ({ name: s.name, price: s.price })),
+      services: (order.services || []).map((s) => ({ name: formatServiceLineName(s), price: s.price })),
     });
   }
 

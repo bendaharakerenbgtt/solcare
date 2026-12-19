@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
-import type { Service, ServiceCategory } from '../../data/types';
+import type { Service, ServiceCategory, ServiceUnit } from '../../data/types';
 import { CATEGORY_LABEL, priceLabel, durationLabel } from '../../lib/format';
 import { ModalPortal } from '../common/ModalPortal';
 
@@ -20,6 +20,7 @@ export const ServicesAdminPage: React.FC = () => {
   // Form states
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ServiceCategory>('main');
+  const [unit, setUnit] = useState<ServiceUnit>('item');
   const [description, setDescription] = useState('');
   const [terms, setTerms] = useState('');
   const [priceMin, setPriceMin] = useState<string | number>(35000);
@@ -35,6 +36,7 @@ export const ServicesAdminPage: React.FC = () => {
     setEditing(null);
     setName('');
     setCategory('main');
+    setUnit('item');
     setDescription('');
     setTerms('');
     setPriceMin(35000);
@@ -53,6 +55,7 @@ export const ServicesAdminPage: React.FC = () => {
     setEditing(s);
     setName(s.name);
     setCategory(s.category);
+    setUnit(s.unit === 'kg' ? 'kg' : 'item');
     setDescription(s.description);
     setTerms(s.terms);
     setPriceMin(s.priceMin);
@@ -76,6 +79,7 @@ export const ServicesAdminPage: React.FC = () => {
         id: editing?.id,
         name,
         category,
+        unit,
         description,
         terms,
         priceMin: Number(priceMin),
@@ -382,19 +386,30 @@ export const ServicesAdminPage: React.FC = () => {
                     </select>
                   </label>
                   <label className="field">
-                    <span>Bobot Beban Kerja (unit) *</span>
-                    <input
-                      type="number"
-                      step="0.25"
-                      min="0"
-                      placeholder="1"
-                      value={workloadWeight}
-                      onChange={(e) => setWorkloadWeight(e.target.value === '' ? '' : Number(e.target.value))}
-                      required
-                    />
-                    <span className="hint">1 unit = standar 1 pasang Basic Clean</span>
+                    <span>Satuan Harga *</span>
+                    <select
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value as ServiceUnit)}
+                    >
+                      <option value="item">Per Item / Pasang (Satuan)</option>
+                      <option value="kg">Per Kg (Kiloan · dukung desimal)</option>
+                    </select>
                   </label>
                 </div>
+
+                <label className="field">
+                  <span>Bobot Beban Kerja (unit) *</span>
+                  <input
+                    type="number"
+                    step="0.25"
+                    min="0"
+                    placeholder="1"
+                    value={workloadWeight}
+                    onChange={(e) => setWorkloadWeight(e.target.value === '' ? '' : Number(e.target.value))}
+                    required
+                  />
+                  <span className="hint">1 unit = standar beban 1 item / 1 kg reguler</span>
+                </label>
 
                 <div className="grid grid-2">
                   <label className="field">

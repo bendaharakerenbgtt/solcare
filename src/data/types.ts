@@ -21,11 +21,14 @@ export interface StaffUser {
 }
 
 export type ServiceCategory = 'main' | 'express' | 'additional' | 'other';
+export type ServiceUnit = 'item' | 'kg';
 
 export interface Service {
   id: ID;
   name: string;
   category: ServiceCategory;
+  /** Satuan harga: 'item' (per pcs/pasang, default) atau 'kg' (kiloan desimal). */
+  unit?: ServiceUnit;
   description: string;
   /** Ketentuan khusus (ditampilkan di website publik). */
   terms: string;
@@ -96,6 +99,9 @@ export interface OrderServiceLine {
   serviceId: ID | null;
   name: string;
   category: ServiceCategory;
+  /** Satuan & jumlah (mendukung berat desimal untuk 'kg', mis. 3.5). */
+  unit?: ServiceUnit;
+  qty?: number;
   /** Harga final yang disepakati (sudah termasuk penyesuaian kondisi barang). */
   price: number;
   priceMin: number;
