@@ -381,7 +381,10 @@ export const HomePage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '0.85rem' }}>📢</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#bf2f3b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 11l18-5v12L3 14v-3z" />
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                  </svg>
                   <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>
                     Pengumuman Toko
                   </strong>

@@ -22,10 +22,12 @@ import {
   TrashIcon,
 } from '../common/Icons';
 import { ModalPortal } from '../common/ModalPortal';
+import { useToast } from '../common/Toast';
 import { isStandaloneApp, triggerPwaInstall } from '../common/PwaInstallBanner';
 
 export const SettingsPage: React.FC = () => {
   const { user, signOut } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const { data: currentSettings, reload } = useAsync(() => repo.getSettings(), []);
 
@@ -116,7 +118,7 @@ export const SettingsPage: React.FC = () => {
       const opt = deliveryOptionsDraft[i];
       const title = opt.title.trim();
       if (!title) {
-        alert(`Nama layanan pada opsi #${i + 1} wajib diisi.`);
+        showToast({ type: 'error', message: `Nama layanan pada opsi #${i + 1} wajib diisi.` });
         return;
       }
       const sub = opt.sub?.trim() || undefined;
@@ -145,9 +147,9 @@ export const SettingsPage: React.FC = () => {
       });
       setDeliveryModalOpen(false);
       await reload();
-      alert('Layanan antar-jemput berhasil disimpan!');
+      showToast({ type: 'success', message: 'Layanan antar-jemput berhasil disimpan!' });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Gagal menyimpan layanan antar-jemput');
+      showToast({ type: 'error', message: err instanceof Error ? err.message : 'Gagal menyimpan layanan antar-jemput' });
     }
   };
 
@@ -164,9 +166,9 @@ export const SettingsPage: React.FC = () => {
       });
       setOutletModalOpen(false);
       await reload();
-      alert('Pengaturan outlet & jam operasional berhasil disimpan!');
+      showToast({ type: 'success', message: 'Pengaturan outlet & jam operasional berhasil disimpan!' });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Gagal menyimpan');
+      showToast({ type: 'error', message: err instanceof Error ? err.message : 'Gagal menyimpan' });
     }
   };
 
@@ -179,9 +181,9 @@ export const SettingsPage: React.FC = () => {
       });
       setTermsModalOpen(false);
       await reload();
-      alert('Syarat & ketentuan berhasil diperbarui!');
+      showToast({ type: 'success', message: 'Syarat & ketentuan berhasil diperbarui!' });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Gagal menyimpan syarat & ketentuan');
+      showToast({ type: 'error', message: err instanceof Error ? err.message : 'Gagal menyimpan syarat & ketentuan' });
     }
   };
 

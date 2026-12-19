@@ -73,10 +73,10 @@ const CAT_MAP: Record<ServiceCategory, string> = {
 };
 
 const CATEGORIES = [
-  { name: 'Main Services', sub: 'Basic Clean • Deep Clean • Heavy Clean • Premium' },
-  { name: 'Express Services', sub: 'Express 24 Hours (+20K) • Express 48 Hours (+10K)' },
-  { name: 'Additional Services', sub: 'Unyellowing • Reglue • Water Repellent • Anti Stain • Repaint' },
-  { name: 'Other Services', sub: 'Kids Shoes • Sandals/Wedges • Hat • Helmet • Bag' },
+  { name: 'Main Services', sub: 'Laundry Kiloan • Cuci Satuan • Bedcover & Selimut' },
+  { name: 'Express Services', sub: 'Express 6 Jam • Express 24 Jam • Express 48 Jam' },
+  { name: 'Additional Services', sub: 'Hilangkan Noda • Anti-Bakteri • Pewangi Extra • Pemutih' },
+  { name: 'Other Services', sub: 'Cuci Sepatu • Tas / Ransel • Helm • Karpet' },
 ];
 
 export const OrderFormPage: React.FC = () => {
@@ -407,10 +407,10 @@ export const OrderFormPage: React.FC = () => {
     return base;
   }, [dbFragrances, selectedParfum]);
 
-  // Handle final order creation (Image 5)
+  // Handle final order creation
   const handleCreateTransaction = async () => {
     if (selectedItems.length === 0) {
-      alert('Pilih minimal 1 layanan sebelum membuat transaksi');
+      showToast({ type: 'error', message: 'Pilih minimal 1 layanan sebelum membuat transaksi.' });
       return;
     }
 
@@ -566,7 +566,7 @@ export const OrderFormPage: React.FC = () => {
       setCreatedOrder(created);
       setSuccessModalOpen(true);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Gagal membuat transaksi');
+      showToast({ type: 'error', message: err instanceof Error ? err.message : 'Gagal membuat transaksi' });
     } finally {
       setSubmitting(false);
     }
@@ -1060,7 +1060,7 @@ export const OrderFormPage: React.FC = () => {
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <span>Sepatu {i + 1}</span>
+                      <span>Item {i + 1}</span>
                       {isFilled && (
                         <span style={{ fontSize: '0.72rem', color: isActive ? '#86efac' : '#16a34a', fontWeight: 800 }}>
                           ✓
@@ -1570,9 +1570,12 @@ export const OrderFormPage: React.FC = () => {
                         </div>
                       ) : (
                         it.itemBrand && (
-                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#bf2f3b', display: 'block' }}>
-                            👟 {it.itemBrand}
-                            {it.notes ? ` • ${it.notes}` : ''}
+                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#bf2f3b', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <TagIcon size={12} color="#bf2f3b" />
+                            <span>
+                              {it.itemBrand}
+                              {it.notes ? ` • ${it.notes}` : ''}
+                            </span>
                           </span>
                         )
                       )}
@@ -1636,7 +1639,7 @@ export const OrderFormPage: React.FC = () => {
             </button>
           </div>
 
-          {/* 4. Identitas & Nama Sepatu */}
+          {/* 4. Identitas & Nama Barang */}
           <div
             style={{
               background: '#ffffff',
@@ -1646,11 +1649,11 @@ export const OrderFormPage: React.FC = () => {
             }}
           >
             <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
-              Nama / Merk Sepatu
+              Identitas / Nama Barang (Opsional)
             </div>
             <input
               type="text"
-              placeholder="Misalnya : Nike Air Jordan 1 / Converse 70s Parchment White"
+              placeholder="Misalnya : 12 potong pakaian / Nike Air Jordan / Helm KYT"
               value={generalShoeName}
               onChange={(e) => setGeneralShoeName(e.target.value)}
               style={{

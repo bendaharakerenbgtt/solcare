@@ -149,12 +149,19 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
                 background: theme === 'black' ? '#0f172a' : 'transparent',
                 color: theme === 'black' ? '#ffffff' : '#475569',
                 boxShadow: theme === 'black' ? '0 1px 3px rgba(0,0,0,0.15)' : 'none',
               }}
             >
-              🖤 Versi Hitam (B&W)
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+              </svg>
+              Versi Hitam (B&W)
             </button>
             <button
               type="button"
@@ -167,12 +174,18 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
                 background: theme === 'color' ? '#0284c7' : 'transparent',
                 color: theme === 'color' ? '#ffffff' : '#475569',
                 boxShadow: theme === 'color' ? '0 1px 3px rgba(0,0,0,0.15)' : 'none',
               }}
             >
-              🎨 Versi Warna
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              Versi Warna
             </button>
           </div>
         </div>
