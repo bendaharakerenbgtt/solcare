@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeftIcon } from '../common/Icons';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { getAnnouncementCategoryLabel, fmtDateTime } from '../../lib/format';
@@ -75,7 +76,8 @@ export const AnnouncementsPage: React.FC = () => {
               boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             }}
           >
-            ← Kembali ke Beranda
+            <ArrowLeftIcon size={15} color="#001b3a" />
+            <span>Kembali ke Beranda</span>
           </Link>
         </div>
 

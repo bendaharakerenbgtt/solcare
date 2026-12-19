@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
+import { ArrowLeftIcon, ArrowRightIcon } from '../common/Icons';
 import { useAuth } from '../../auth/AuthContext';
 import { repo } from '../../data';
 import {
@@ -196,8 +197,24 @@ export const LoginPage: React.FC = () => {
         </form>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '18px', paddingTop: '12px', borderTop: '1px solid var(--line)' }}>
-          <Link to="/" className="small muted" style={{ textDecoration: 'none' }}>
-            ← Website Pelanggan
+          <Link
+            to="/"
+            className="small muted"
+            style={{
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '9px',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              color: '#001b3a',
+              fontWeight: 700,
+            }}
+          >
+            <ArrowLeftIcon size={14} color="#001b3a" />
+            <span>Website Pelanggan</span>
           </Link>
           {IS_DEMO_MODE && (
             <a
@@ -205,9 +222,21 @@ export const LoginPage: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="small"
-              style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}
+              style={{
+                color: '#15803d',
+                fontWeight: 700,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 12px',
+                borderRadius: '9px',
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+              }}
             >
-              Order via WhatsApp →
+              <span>Order via WhatsApp</span>
+              <ArrowRightIcon size={13} color="#15803d" />
             </a>
           )}
         </div>

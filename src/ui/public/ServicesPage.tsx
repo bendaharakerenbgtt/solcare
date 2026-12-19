@@ -13,7 +13,19 @@ import {
   BagIllustration,
   CapIllustration,
   HelmetIllustration,
+  WashingMachineIllustration,
+  FoldedClothesIllustration,
+  IronIllustration,
+  SuitIllustration,
+  BedcoverIllustration,
+  CarpetIllustration,
+  ExpressBoltIllustration,
+  ShieldDropIllustration,
+  PerfumeBottleIllustration,
   SparklesIllustration,
+  FlameIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
 } from '../common/Icons';
 
 type ServiceItem = {
@@ -152,22 +164,78 @@ export const ServicesPage: React.FC = () => {
     }
     if (lower.includes('helm') || lower.includes('helmet')) {
       return (
-        <div style={{ width: '100%', height: '86px', background: '#f8fafc', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <HelmetIllustration size={32} color="#001b3a" />
+        <div style={{ width: '100%', height: '86px', background: '#f0f9ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <HelmetIllustration size={42} color="#001b3a" />
         </div>
       );
     }
     if (lower.includes('sepatu') || lower.includes('shoe') || lower.includes('sneaker')) {
       return (
         <div style={{ width: '100%', height: '86px', background: '#f0f4f9', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <SneakerIllustration width={48} height={28} />
+          <SneakerIllustration width={52} height={30} />
         </div>
       );
     }
-    if (category === 'additional' || category === 'express' || lower.includes('noda') || lower.includes('pewangi')) {
+    if (lower.includes('karpet') || lower.includes('carpet')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#fff1f2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <CarpetIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (lower.includes('bedcover') || lower.includes('selimut') || lower.includes('sprei')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f0f9ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <BedcoverIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (lower.includes('setrika') && !lower.includes('cuci')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f8fafc', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <IronIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (lower.includes('lipat')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f0f9ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <FoldedClothesIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (lower.includes('jas') || lower.includes('kebaya') || lower.includes('gaun') || lower.includes('satuan')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f8fafc', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <SuitIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (lower.includes('kiloan') || lower.includes('komplit') || lower.includes('reguler')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f0f9ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <WashingMachineIllustration size={40} color="#001b3a" />
+        </div>
+      );
+    }
+    if (category === 'express' || lower.includes('express') || lower.includes('kilat')) {
       return (
         <div style={{ width: '100%', height: '86px', background: '#fef2f2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <SparklesIllustration size={32} color="#bf2f3b" />
+          <ExpressBoltIllustration size={40} color="#bf2f3b" />
+        </div>
+      );
+    }
+    if (lower.includes('pewangi') || lower.includes('parfum')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#fef2f2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <PerfumeBottleIllustration size={38} color="#bf2f3b" />
+        </div>
+      );
+    }
+    if (category === 'additional' || lower.includes('noda') || lower.includes('bakteri') || lower.includes('pemutih')) {
+      return (
+        <div style={{ width: '100%', height: '86px', background: '#f0f9ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <ShieldDropIllustration size={40} color="#0284c7" />
         </div>
       );
     }
@@ -202,7 +270,8 @@ export const ServicesPage: React.FC = () => {
                 boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
               }}
             >
-              ← Beranda
+              <ArrowLeftIcon size={15} color="#001b3a" />
+              <span>Beranda</span>
             </Link>
 
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -264,11 +333,13 @@ export const ServicesPage: React.FC = () => {
           {!searchQuery && (
             <section className="public-card" style={{ padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <strong style={{ fontSize: '0.94rem', color: '#0f172a' }}>
-                  🔥 Paling Sering Dipesan
+                <strong style={{ fontSize: '0.94rem', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <FlameIcon size={16} color="#bf2f3b" />
+                  <span>Paling Sering Dipesan</span>
                 </strong>
-                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                  Geser samping →
+                <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span>Geser samping</span>
+                  <ArrowRightIcon size={12} color="#64748b" />
                 </span>
               </div>
 

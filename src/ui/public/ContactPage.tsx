@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeftIcon, ArrowRightIcon } from '../common/Icons';
 import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { whatsappLink } from '../../lib/format';
@@ -82,7 +83,8 @@ export const ContactPage: React.FC = () => {
               boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             }}
           >
-            ← Kembali ke Beranda
+            <ArrowLeftIcon size={15} color="#001b3a" />
+            <span>Kembali ke Beranda</span>
           </Link>
         </div>
 
@@ -298,7 +300,10 @@ export const ContactPage: React.FC = () => {
               <strong style={{ fontSize: '0.94rem', color: '#0f172a' }}>Ketentuan Antar Jemput</strong>
             </div>
             <Link to="/layanan" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#bf2f3b', textDecoration: 'none' }}>
-              Hitung Estimasi →
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span>Hitung Estimasi</span>
+                <ArrowRightIcon size={14} />
+              </span>
             </Link>
           </div>
 

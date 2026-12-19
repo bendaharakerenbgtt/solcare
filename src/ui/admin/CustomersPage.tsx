@@ -184,12 +184,16 @@ export const CustomersPage: React.FC = () => {
       return;
     }
     const headers = ['Nama Pelanggan', 'Nomor Telepon', 'Catatan / Alamat', 'Terdaftar Pada'];
-    const rows = customers.map((c) => [
-      `"${(c.name || '').replace(/"/g, '""')}"`,
-      `"${(c.phone || '').replace(/"/g, '""')}"`,
-      `"${(c.notes || '').replace(/"/g, '""')}"`,
-      `"${c.createdAt ? new Date(c.createdAt).toLocaleDateString('id-ID') : '-'}"`,
-    ]);
+    const rows = customers.map((c) => {
+      const safePhone = (c.phone || '').replace(/"/g, '""');
+      const excelPhoneCell = safePhone && safePhone !== '-' ? `"=""${safePhone}"""` : '"-"';
+      return [
+        `"${(c.name || '').replace(/"/g, '""')}"`,
+        excelPhoneCell,
+        `"${(c.notes || '').replace(/"/g, '""')}"`,
+        `"${c.createdAt ? new Date(c.createdAt).toLocaleDateString('id-ID') : '-'}"`,
+      ];
+    });
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -230,19 +234,24 @@ export const CustomersPage: React.FC = () => {
               type="button"
               onClick={() => selectCustomer(null)}
               style={{
-                background: 'transparent',
-                border: 'none',
-                display: 'flex',
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                borderRadius: '10px',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                fontSize: '1rem',
-                fontWeight: 800,
-                color: '#0f172a',
+                gap: '6px',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                color: '#001b3a',
                 cursor: 'pointer',
-                padding: '4px 0',
+                padding: '7px 14px',
               }}
             >
-              <span style={{ fontSize: '1.3rem' }}>←</span> Detail Pelanggan
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Detail Pelanggan</span>
             </button>
           </div>
 
@@ -627,43 +636,66 @@ export const CustomersPage: React.FC = () => {
         /* CUSTOMER LIST VIEW (Persis Bilas Screenshot 3)           */
         /* ======================================================== */
         <div className="stack" style={{ gap: '12px' }}>
-          {/* Top Bar: Back, Soleful Soaks!, XLS */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+          {/* Clean Header Bar with Back SVG, Title, and Bordered XLS Button */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              borderRadius: '14px',
+              padding: '10px 14px',
+              boxShadow: '0 1px 4px rgba(0, 27, 58, 0.04)',
+            }}
+          >
             <Link
               to="/admin"
               style={{
-                color: '#0f172a',
-                fontSize: '1.4rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: '#001b3a',
+                fontSize: '0.84rem',
                 textDecoration: 'none',
-                fontWeight: 800,
-                padding: '0 4px',
+                fontWeight: 700,
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
               }}
             >
-              ←
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Kembali</span>
             </Link>
 
-            <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#001b3a', letterSpacing: '-0.03em' }}>
-              {BRAND_NAME}
+            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#001b3a', letterSpacing: '-0.02em' }}>
+              Data Pelanggan
             </span>
 
             <button
               type="button"
               onClick={handleExportXLS}
               style={{
-                background: 'transparent',
-                border: 'none',
+                background: '#f0fdf4',
+                border: '1.5px solid #86efac',
+                borderRadius: '9px',
+                padding: '6px 11px',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
-                fontSize: '0.82rem',
+                gap: '5px',
+                fontSize: '0.8rem',
                 fontWeight: 700,
-                color: '#001b3a',
+                color: '#15803d',
                 cursor: 'pointer',
               }}
-              title="Export ke XLS/Excel"
+              title="Export data pelanggan ke Excel/CSV"
             >
-              <DocumentIcon size={14} color="#001b3a" />
-              <span>XLS</span>
+              <DocumentIcon size={14} color="#15803d" />
+              <span>Export XLS</span>
             </button>
           </div>
 

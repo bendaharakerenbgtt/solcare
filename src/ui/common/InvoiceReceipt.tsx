@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Order, PublicOrderView, Settings } from '../../data/types';
-import { BRAND_LOGO, BRAND_NAME } from '../../lib/demoConfig';
+import { BRAND_NAME } from '../../lib/demoConfig';
 
 
 export type ReceiptTheme = 'color' | 'black';
@@ -138,21 +138,29 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
         lineHeight: 1.35,
       }}
     >
-      {/* 1. Brand Logo & Store Header */}
+      {/* 1. Brand Logo & Store Header (Inline SVG agar 100% stabil di html2canvas PDF) */}
       <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-        <img
-          src={BRAND_LOGO}
-          alt={storeName}
+        <div
           style={{
-            width: '52px',
-            height: '52px',
+            width: '50px',
+            height: '50px',
             borderRadius: '12px',
-            display: 'block',
+            background: isBlack ? '#000000' : '#001b3a',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             margin: '0 auto 6px auto',
-            objectFit: 'contain',
-            filter: isBlack ? 'grayscale(100%) contrast(1.2)' : 'none',
           }}
-        />
+        >
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M16 3C16 3 6.5 13.4 6.5 19.6C6.5 24.9 10.75 29 16 29C21.25 29 25.5 24.9 25.5 19.6C25.5 13.4 16 3 16 3Z"
+              fill={isBlack ? '#ffffff' : '#38bdf8'}
+            />
+            <circle cx="13" cy="18.5" r="2.2" fill={isBlack ? '#000000' : '#ffffff'} />
+            <circle cx="19" cy="22" r="1.4" fill={isBlack ? '#000000' : '#ffffff'} />
+          </svg>
+        </div>
         <div style={{ fontWeight: 700, fontSize: '0.96rem', letterSpacing: '0.01em', marginTop: '2px', color: textColor }}>
           {storeName}
         </div>
@@ -303,7 +311,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
       {/* Dashed Line Divider */}
       {renderDivider()}
 
-      {/* 6. Footer */}
+      {/* 6. Footer (Block underline bar agar posisi garis 100% rapi saat unduh PDF) */}
       <div
         style={{
           marginTop: '10px',
@@ -314,22 +322,30 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
           color: textColor,
         }}
       >
-        <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>
-          <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #c82d38', paddingBottom: '1px' }}>
-            Terima Kasih
-          </span>{' '}
-          <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #0c2340', paddingBottom: '1px' }}>
-            Telah Mempercayai
-          </span>{' '}
-          <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #c82d38', paddingBottom: '1px' }}>
-            Kami
-          </span>
+        <div style={{ fontSize: '0.86rem', fontWeight: 700, lineHeight: 1.4 }}>
+          Terima Kasih Telah Mempercayai Kami
         </div>
-        <div style={{ fontSize: '0.78rem', fontWeight: 600, marginTop: '3px' }}>
-          <span style={{ borderBottom: isBlack ? '1.5px solid #000000' : '2px solid #0c2340', paddingBottom: '1px' }}>
-            Bersih, Wangi &amp; Terpantau Online
-          </span>
+        <div
+          style={{
+            width: '180px',
+            height: '2px',
+            margin: '4px auto 6px auto',
+            background: isBlack
+              ? '#000000'
+              : 'linear-gradient(90deg, #c82d38 0%, #c82d38 33%, #0c2340 33%, #0c2340 66%, #c82d38 66%, #c82d38 100%)',
+          }}
+        />
+        <div style={{ fontSize: '0.78rem', fontWeight: 600, lineHeight: 1.4 }}>
+          Bersih, Wangi &amp; Terpantau Online
         </div>
+        <div
+          style={{
+            width: '150px',
+            height: '1.5px',
+            margin: '4px auto 0 auto',
+            background: isBlack ? '#000000' : '#0c2340',
+          }}
+        />
 
         {igHandle && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '8px', fontSize: '0.78rem', fontWeight: 600 }}>

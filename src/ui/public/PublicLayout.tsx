@@ -4,6 +4,7 @@ import { useAsync } from '../hooks';
 import { repo } from '../../data';
 import { UserIcon } from '../common/Icons';
 import { DemoCtaBanner } from '../common/DemoCtaBanner';
+import { ArrowRightIcon } from '../common/Icons';
 import {
   BRAND_LOGO,
   BRAND_NAME,
@@ -47,7 +48,9 @@ export const PublicLayout: React.FC = () => {
               <span>{importantBanner.title} {importantBanner.body ? `— ${importantBanner.body}` : ''}</span>
             </div>
           </div>
-          <span aria-hidden="true" style={{ opacity: 0.85, flexShrink: 0, fontSize: '0.8rem', paddingLeft: '4px' }}>→</span>
+          <span aria-hidden="true" style={{ opacity: 0.85, flexShrink: 0, display: 'inline-flex', alignItems: 'center', paddingLeft: '4px' }}>
+            <ArrowRightIcon size={13} color="currentColor" />
+          </span>
         </Link>
       )}
 

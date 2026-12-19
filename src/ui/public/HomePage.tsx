@@ -26,7 +26,16 @@ import {
   BagIllustration,
   CapIllustration,
   HelmetIllustration,
+  WashingMachineIllustration,
+  FoldedClothesIllustration,
+  IronIllustration,
+  SuitIllustration,
+  BedcoverIllustration,
+  CarpetIllustration,
+  ExpressBoltIllustration,
+  ShieldDropIllustration,
   SparklesIllustration,
+  ArrowRightIcon,
   WhatsAppIcon,
   StoreIcon,
   PerfumeBottleIllustration,
@@ -208,16 +217,32 @@ export const HomePage: React.FC = () => {
 
   const renderServiceIcon = (category: ServiceCategory, name: string) => {
     const lower = name.toLowerCase();
-    if (lower.includes('tas') || lower.includes('bag')) return <BagIllustration size={22} color="#001b3a" />;
-    if (lower.includes('topi') || lower.includes('cap')) return <CapIllustration size={22} color="#001b3a" />;
-    if (lower.includes('helm') || lower.includes('helmet')) return <HelmetIllustration size={22} color="#001b3a" />;
+    if (lower.includes('tas') || lower.includes('bag') || lower.includes('ransel')) return <BagIllustration size={24} color="#001b3a" />;
+    if (lower.includes('topi') || lower.includes('cap')) return <CapIllustration size={24} color="#001b3a" />;
+    if (lower.includes('helm') || lower.includes('helmet')) return <HelmetIllustration size={26} color="#001b3a" />;
     if (lower.includes('sepatu') || lower.includes('shoe') || lower.includes('sneaker')) {
-      return <SneakerIllustration width={34} height={20} />;
+      return <SneakerIllustration width={36} height={22} />;
     }
-    if (category === 'additional' || category === 'express' || lower.includes('noda') || lower.includes('pewangi')) {
-      return <SparklesIllustration size={22} color="#bf2f3b" />;
+    if (lower.includes('karpet') || lower.includes('carpet')) return <CarpetIllustration size={26} color="#001b3a" />;
+    if (lower.includes('bedcover') || lower.includes('selimut') || lower.includes('sprei')) return <BedcoverIllustration size={26} color="#001b3a" />;
+    if (lower.includes('setrika') && !lower.includes('cuci')) return <IronIllustration size={26} color="#001b3a" />;
+    if (lower.includes('lipat')) return <FoldedClothesIllustration size={26} color="#001b3a" />;
+    if (lower.includes('jas') || lower.includes('kebaya') || lower.includes('gaun') || lower.includes('satuan')) {
+      return <SuitIllustration size={26} color="#001b3a" />;
     }
-    return <SparklesIllustration size={22} color="#001b3a" />;
+    if (lower.includes('kiloan') || lower.includes('komplit') || lower.includes('reguler')) {
+      return <WashingMachineIllustration size={26} color="#001b3a" />;
+    }
+    if (category === 'express' || lower.includes('express') || lower.includes('kilat')) {
+      return <ExpressBoltIllustration size={26} color="#bf2f3b" />;
+    }
+    if (lower.includes('pewangi') || lower.includes('parfum')) {
+      return <PerfumeBottleIllustration size={24} color="#bf2f3b" />;
+    }
+    if (category === 'additional' || lower.includes('noda') || lower.includes('bakteri') || lower.includes('pemutih')) {
+      return <ShieldDropIllustration size={26} color="#0284c7" />;
+    }
+    return <SparklesIllustration size={24} color="#001b3a" />;
   };
 
   return (
@@ -389,8 +414,9 @@ export const HomePage: React.FC = () => {
                     Pengumuman Toko
                   </strong>
                 </div>
-                <span className="small" style={{ color: '#bf2f3b', fontWeight: 700 }}>
-                  Lihat Semua →
+                <span className="small" style={{ color: '#bf2f3b', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span>Lihat Semua</span>
+                  <ArrowRightIcon size={13} color="#bf2f3b" />
                 </span>
               </div>
               <div className="stack" style={{ gap: '6px' }}>
@@ -570,7 +596,10 @@ export const HomePage: React.FC = () => {
                   padding: '8px 16px',
                 }}
               >
-                Lihat Semua Layanan ({services.length}) →
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span>Lihat Semua Layanan ({services.length})</span>
+                  <ArrowRightIcon size={14} />
+                </span>
               </Link>
             </div>
             {settings?.priceDisclaimer && (
@@ -719,7 +748,7 @@ export const HomePage: React.FC = () => {
                   className="small"
                   style={{ color: '#15803d', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 >
-                  <WhatsAppIcon size={14} color="#15803d" /> Hubungi CS untuk jadwal penjemputan →
+                  <WhatsAppIcon size={14} color="#15803d" /> <span>Hubungi CS untuk jadwal penjemputan</span> <ArrowRightIcon size={13} color="#15803d" />
                 </a>
               </div>
             )}

@@ -361,11 +361,105 @@ export const CapIllustration: React.FC<{ size?: number; color?: string }> = ({ s
   </svg>
 );
 
-export const HelmetIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 24, color = '#001b3a' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 14c0-4.4 3.6-8 8-8s8 3.6 8 8v3H4v-3z" />
-    <path d="M4 17c0 2.2 1.8 4 4 4h8c2.2 0 4-1.8 4-4" />
-    <line x1="4" y1="14" x2="20" y2="14" />
+export const HelmetIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {/* Motorcycle open-face helmet dome & cheek cutout */}
+    <path d="M5 17C5 9.8 10.2 5 16.8 5C23 5 27 9.8 27 16.5C27 21.8 23.8 25.5 18.2 25.8C15 26 13.6 24.6 13.6 22.4C13.6 20.6 15 19.6 14.8 17.8H5V17Z" fill="#e0f2fe" />
+    {/* Tinted front visor */}
+    <path d="M16.5 10.5C11.2 10.5 6.4 12.6 5.2 16.2C4.8 17.6 5.8 18.8 7.5 18.8H16C17.4 18.8 18 17.4 17.8 15.2C17.6 12.6 17.2 10.7 16.5 10.5Z" fill={color} />
+    {/* Visor reflection */}
+    <path d="M8.5 14.2C10.2 13 12.6 12.5 14.8 12.6" stroke="#ffffff" strokeWidth="1.6" />
+    {/* Side visor pivot cap */}
+    <circle cx="17.8" cy="16.5" r="2.2" fill="#ffffff" stroke={color} strokeWidth="1.8" />
+    <circle cx="17.8" cy="16.5" r="0.8" fill="#bf2f3b" stroke="none" />
+  </svg>
+);
+
+export const WashingMachineIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="4" width="22" height="24" rx="3.5" fill="#ffffff" />
+    <line x1="5" y1="10" x2="27" y2="10" />
+    <circle cx="9.5" cy="7" r="1" fill="#bf2f3b" stroke="none" />
+    <circle cx="13" cy="7" r="1" fill={color} stroke="none" />
+    <line x1="19" y1="7" x2="23.5" y2="7" />
+    <circle cx="16" cy="19" r="6" fill="#e0f2fe" />
+    <path d="M11.2 19.5C12.8 18.2 14.4 18.2 16 19.5C17.6 20.8 19.2 20.8 20.8 19.5" stroke="#0284c7" strokeWidth="1.8" />
+  </svg>
+);
+
+export const FoldedClothesIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="19" width="22" height="6" rx="2.5" fill="#e0f2fe" />
+    <rect x="6" y="13" width="20" height="6" rx="2.5" fill="#ffffff" />
+    <rect x="7" y="7" width="18" height="6" rx="2.5" fill="#fee2e2" />
+    <path d="M13 7L16 10L19 7" stroke="#bf2f3b" strokeWidth="1.8" />
+  </svg>
+);
+
+export const IronIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 23H26C26 16.5 22 13 15.5 13H11L6 23Z" fill="#e0f2fe" />
+    <path d="M11 13L13 8H22C23.5 8 24.5 9.2 24.5 11V13" />
+    <line x1="4" y1="26" x2="28" y2="26" stroke="#bf2f3b" strokeWidth="2" />
+  </svg>
+);
+
+export const SuitIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 6L6 9L4 17L8 18L9 13V26H23V13L24 18L28 17L26 9L22 6L16 12L10 6Z" fill="#f1f5f9" />
+    <path d="M16 12V26" />
+    <path d="M12.5 8.5L16 15L19.5 8.5" stroke="#bf2f3b" />
+  </svg>
+);
+
+export const BedcoverIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="13" width="24" height="12" rx="3" fill="#e0f2fe" />
+    <path d="M6 13V9C6 7.8 7 7 8.5 7H23.5C25 7 26 7.8 26 9V13" fill="#ffffff" />
+    <rect x="8.5" y="9.5" width="6" height="3.5" rx="1.5" fill="#fee2e2" stroke="#bf2f3b" strokeWidth="1.5" />
+    <rect x="17.5" y="9.5" width="6" height="3.5" rx="1.5" fill="#fee2e2" stroke="#bf2f3b" strokeWidth="1.5" />
+    <path d="M4 19H28" stroke="#0284c7" strokeWidth="1.6" />
+  </svg>
+);
+
+export const CarpetIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#001b3a' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="8" width="22" height="16" rx="2" fill="#fee2e2" />
+    <rect x="9" y="11.5" width="14" height="9" rx="1" fill="#ffffff" stroke="#bf2f3b" strokeWidth="1.6" />
+    <path d="M16 13.5L18.5 16L16 18.5L13.5 16L16 13.5Z" fill="#bf2f3b" stroke="none" />
+    <line x1="3" y1="10" x2="5" y2="10" />
+    <line x1="3" y1="16" x2="5" y2="16" />
+    <line x1="3" y1="22" x2="5" y2="22" />
+    <line x1="27" y1="10" x2="29" y2="10" />
+    <line x1="27" y1="16" x2="29" y2="16" />
+    <line x1="27" y1="22" x2="29" y2="22" />
+  </svg>
+);
+
+export const ExpressBoltIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#bf2f3b' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="16" cy="16" r="11" fill="#fff1f2" />
+    <polygon points="17 8 10 17.5 16 17.5 15 24 22 14.5 16 14.5 17 8" fill={color} stroke={color} strokeWidth="1.4" />
+  </svg>
+);
+
+export const ShieldDropIllustration: React.FC<{ size?: number; color?: string }> = ({ size = 28, color = '#0284c7' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 4L7 8V15C7 21.2 10.8 25.8 16 28C21.2 25.8 25 21.2 25 15V8L16 4Z" fill="#e0f2fe" />
+    <path d="M16 11C16 11 12.5 15 12.5 17.5C12.5 19.4 14.1 21 16 21C17.9 21 19.5 19.4 19.5 17.5C19.5 15 16 11 16 11Z" fill="#0284c7" stroke="none" />
+  </svg>
+);
+
+export const FlameIcon: React.FC<{ size?: number; color?: string }> = ({ size = 16, color = '#bf2f3b' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke="none" aria-hidden="true">
+    <path d="M12.5 2.2C12.5 2.2 17.8 6.4 17.8 12.2C17.8 15.6 15.2 18.6 12 18.6C8.8 18.6 6.2 15.8 6.2 12.5C6.2 10.1 7.4 8.2 8.7 6.8C8.6 8.3 9.2 9.4 10.1 9.9C9.8 7.5 10.7 4.5 12.5 2.2ZM12 21.5C16.8 21.5 20.5 17.6 20.5 12.5C20.5 10.2 19.8 8.3 18.8 6.8C19 8.2 18.7 9.5 18 10.6C17.6 6.1 14 2.8 12.5 1.8C12.2 1.6 11.7 1.8 11.6 2.1C10.9 4.5 9.8 6.4 8.7 7.6C8.8 6.5 8.5 5.4 7.9 4.7C5.4 6.8 3.5 9.8 3.5 13C3.5 17.8 7.2 21.5 12 21.5Z" />
+  </svg>
+);
+
+export const ArrowRightIcon: React.FC<IconProps> = ({ size = 16, color = 'currentColor', ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12 5 19 12 12 19" />
   </svg>
 );
 
@@ -402,45 +496,21 @@ export const InstagramIcon: React.FC<IconProps> = ({ size = 20, color = 'current
   </svg>
 );
 
-export const EmptyStateIllustration: React.FC<{ size?: number }> = ({ size = 130 }) => (
-  <svg
+export const EmptyStateIllustration: React.FC<{ size?: number }> = ({ size = 156 }) => (
+  <img
+    src={`${import.meta.env.BASE_URL}track-empty-universal.jpg`}
+    alt="Ilustrasi pelacakan pesanan cuci universal"
     width={size}
     height={size}
-    viewBox="0 0 160 160"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ margin: '0 auto 16px', display: 'block' }}
-  >
-    {/* Soft subtle background glow */}
-    <circle cx="80" cy="84" r="56" fill="#f1f5f9" />
-    <circle cx="80" cy="84" r="42" fill="#e2e8f0" fillOpacity="0.45" />
-
-    {/* Modern clipboard / container backplate */}
-    <rect x="42" y="38" width="76" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
-    {/* Header clip */}
-    <rect x="62" y="32" width="36" height="12" rx="6" fill="#001b3a" />
-    <circle cx="80" cy="38" r="2.5" fill="#ffffff" />
-
-    {/* Placeholder horizontal item lines */}
-    <rect x="54" y="56" width="36" height="4" rx="2" fill="#bf2f3b" />
-    <rect x="54" y="66" width="52" height="3" rx="1.5" fill="#e2e8f0" />
-    <rect x="54" y="74" width="44" height="3" rx="1.5" fill="#e2e8f0" />
-
-    {/* Solecare Mini Sneaker outline inside clipboard */}
-    <path
-      d="M56 102 C64 102 90 102 98 102 C100 102 101 100 100 98 L96 90 C95 88 93 86 90 86 H78 L72 78 C70 75 66 75 63 77 L56 82 C54 84 53 87 53 90 V100 C53 101 54.5 102 56 102 Z"
-      fill="#f8fafc"
-      stroke="#001b3a"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
-    <path d="M52 102 H102 C103 102 104 103 104 104 C104 105 103 106 102 106 H52 C51 106 50 105 50 104 C50 103 51 102 52 102 Z" fill="#bf2f3b" />
-
-    {/* Sparkle detailing for clean look */}
-    <path d="M116 46 L118 52 L124 54 L118 56 L116 62 L114 56 L108 54 L114 52 Z" fill="#bf2f3b" />
-    <circle cx="44" cy="50" r="3" fill="#001b3a" />
-    <circle cx="122" cy="94" r="2.5" fill="#94a3b8" />
-  </svg>
+    style={{
+      width: size,
+      height: size,
+      objectFit: 'contain',
+      margin: '0 auto 12px',
+      display: 'block',
+      borderRadius: '16px',
+    }}
+  />
 );
 
 export const ArrowLeftIcon: React.FC<IconProps> = ({ size = 20, color = 'currentColor', ...props }) => (

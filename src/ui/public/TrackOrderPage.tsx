@@ -18,6 +18,7 @@ import {
   CapIllustration,
   HelmetIllustration,
   SparklesIllustration,
+  ArrowLeftIcon,
   EmptyStateIllustration,
 } from '../common/Icons';
 
@@ -233,7 +234,8 @@ export const TrackOrderPage: React.FC = () => {
             boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
           }}
         >
-          ← Kembali ke Beranda
+          <ArrowLeftIcon size={15} color="#001b3a" />
+          <span>Kembali ke Beranda</span>
         </Link>
       </div>
 
