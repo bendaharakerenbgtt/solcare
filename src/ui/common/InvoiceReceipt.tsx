@@ -262,6 +262,20 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
 
       {/* 4. Total */}
       <div style={{ margin: '6px 0', fontSize: '0.80rem', lineHeight: 1.5, color: textColor }}>
+        {Boolean(order.deliveryFee && order.deliveryFee > 0) && (
+          <div style={{ display: 'grid', gridTemplateColumns: '110px 10px 1fr' }}>
+            <span>Ongkir</span>
+            <span>:</span>
+            <span>{formatCurrency(order.deliveryFee || 0)}</span>
+          </div>
+        )}
+        {Boolean(order.discount && order.discount > 0) && (
+          <div style={{ display: 'grid', gridTemplateColumns: '110px 10px 1fr' }}>
+            <span>Diskon</span>
+            <span>:</span>
+            <span>-{formatCurrency(order.discount || 0)}</span>
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: '110px 10px 1fr' }}>
           <span style={{ fontWeight: 700 }}>Total Harga</span>
           <span style={{ fontWeight: 700 }}>:</span>

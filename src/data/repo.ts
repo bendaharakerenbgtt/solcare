@@ -48,6 +48,8 @@ export interface OrderInput {
     reason: string;
   };
   payment: PaymentInput;
+  deliveryFee?: number;
+  discount?: number;
   internalNotes: string;
 }
 

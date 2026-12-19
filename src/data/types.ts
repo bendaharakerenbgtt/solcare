@@ -162,6 +162,10 @@ export interface Order {
   completedAt: ISODateTime | null;
   pickedUpAt: ISODateTime | null;
   status: OrderStatus;
+  /** Ongkir antar-jemput (opsional, Rp). */
+  deliveryFee?: number;
+  /** Diskon / potongan harga transaksi (opsional, Rp). */
+  discount?: number;
   total: number;
   payment: Payment;
   internalNotes: string;
@@ -296,6 +300,8 @@ export interface PublicOrderView {
   pickedUpAt: ISODateTime | null;
   status: OrderStatus;
   timeline: { status: OrderStatus; at: ISODateTime }[];
+  deliveryFee?: number;
+  discount?: number;
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;

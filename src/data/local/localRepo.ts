@@ -918,7 +918,9 @@ export class LocalRepo implements Repo {
       completedAt: null,
       pickedUpAt: null,
       status: 'menunggu',
-      total: computeTotal(input.services, products),
+      deliveryFee: Math.max(0, Number(input.deliveryFee) || 0),
+      discount: Math.max(0, Number(input.discount) || 0),
+      total: computeTotal(input.services, products, { deliveryFee: input.deliveryFee, discount: input.discount }),
       payment: {
         method: input.payment.method,
         status: input.payment.status,
@@ -960,7 +962,9 @@ export class LocalRepo implements Repo {
           services: it.services.map((s) => ({ ...s })),
         }))
       : undefined;
-    const total = computeTotal(input.services, products);
+    const deliveryFee = Math.max(0, Number(input.deliveryFee) || 0);
+    const discount = Math.max(0, Number(input.discount) || 0);
+    const total = computeTotal(input.services, products, { deliveryFee, discount });
     const paymentChanged =
       prev.payment.method !== input.payment.method || prev.payment.status !== input.payment.status || prev.total !== total;
     const next: Order = {
@@ -982,6 +986,8 @@ export class LocalRepo implements Repo {
       estimatedEarliestAt: input.estimate.earliestAt,
       estimatedAt: input.estimate.estimatedAt,
       estimateSource: input.estimate.source,
+      deliveryFee,
+      discount,
       total,
       payment: paymentChanged
         ? {
@@ -1202,6 +1208,8 @@ export class LocalRepo implements Repo {
       pickedUpAt: o.pickedUpAt,
       status: o.status,
       timeline,
+      deliveryFee: o.deliveryFee,
+      discount: o.discount,
       total: o.total,
       paymentMethod: o.payment.method,
       paymentStatus: o.payment.status,

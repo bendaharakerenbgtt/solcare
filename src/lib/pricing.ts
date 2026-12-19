@@ -1,9 +1,15 @@
 import type { OrderProductLine, OrderServiceLine, Service } from '../data/types';
 
-export function computeTotal(services: Pick<OrderServiceLine, 'price'>[], products: Pick<OrderProductLine, 'subtotal'>[]): number {
+export function computeTotal(
+  services: Pick<OrderServiceLine, 'price'>[],
+  products: Pick<OrderProductLine, 'subtotal'>[],
+  extra?: { deliveryFee?: number; discount?: number },
+): number {
   const s = services.reduce((a, l) => a + (Number(l.price) || 0), 0);
   const p = products.reduce((a, l) => a + (Number(l.subtotal) || 0), 0);
-  return Math.round(s + p);
+  const fee = Math.max(0, Number(extra?.deliveryFee) || 0);
+  const disc = Math.max(0, Number(extra?.discount) || 0);
+  return Math.max(0, Math.round(s + p + fee - disc));
 }
 
 export function lineFromService(s: Service): OrderServiceLine {

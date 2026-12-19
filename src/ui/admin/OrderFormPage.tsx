@@ -123,6 +123,7 @@ export const OrderFormPage: React.FC = () => {
   const [priorityModalOpen, setPriorityModalOpen] = useState(false);
   const [selectedParfum, setSelectedParfum] = useState<string>('Tanpa Parfum');
   const [extraNotes, setExtraNotes] = useState('');
+  const [discount, setDiscount] = useState<number>(0);
   const [customEstimateAt, setCustomEstimateAt] = useState<string>('');
   const [estimateEdited, setEstimateEdited] = useState(false);
 
@@ -299,6 +300,7 @@ export const OrderFormPage: React.FC = () => {
       setCustPhone(ord.customerPhone || '-');
       setGeneralShoeName(ord.brand === 'Sepatu Pelanggan' ? '' : (ord.brand || ''));
       setExtraNotes(ord.conditionNotes === 'Kondisi standar' ? '' : (ord.conditionNotes || ''));
+      setDiscount(Math.max(0, Number(ord.discount) || 0));
       const parfumFromNotes = ord.internalNotes?.match(/Parfum:\s*([^|]+)/i)?.[1]?.trim();
       setSelectedParfum(ord.fragranceName || parfumFromNotes || 'Tanpa Parfum');
       if (ord.estimateSource === 'manual') setIsPriority(true);
@@ -369,11 +371,14 @@ export const OrderFormPage: React.FC = () => {
     };
   }, [editOrderId]);
 
+  const subtotalAmount = useMemo(
+    () => selectedItems.reduce((acc, it) => acc + Math.round(it.price * it.qty), 0),
+    [selectedItems],
+  );
+
   const totalAmount = useMemo(() => {
-    let sum = selectedItems.reduce((acc, it) => acc + Math.round(it.price * it.qty), 0);
-    sum += activeDelivery.extraFee;
-    return sum;
-  }, [selectedItems, activeDelivery]);
+    return Math.max(0, subtotalAmount + activeDelivery.extraFee - Math.max(0, discount));
+  }, [subtotalAmount, activeDelivery, discount]);
 
   const autoEstimatedDate = useMemo(() => {
     const base = editingOrder ? new Date(editingOrder.receivedAt) : new Date();
@@ -549,6 +554,8 @@ export const OrderFormPage: React.FC = () => {
               paidAt: null,
               confirmed: false,
             },
+        deliveryFee: activeDelivery.extraFee,
+        discount: Math.max(0, Math.round(discount)),
         internalNotes: `Parfum: ${selectedParfum} | Layanan: ${activeDelivery.title}`,
       };
 
@@ -1776,25 +1783,80 @@ export const OrderFormPage: React.FC = () => {
             />
           </div>
 
-          {/* 6. Pilih Promo */}
+          {/* 6. Diskon / Potongan Harga */}
           <div
-            onClick={() => alert('Tidak ada voucher promo aktif')}
             style={{
               background: '#ffffff',
               borderRadius: '16px',
               border: '1px solid #e2e8f0',
               padding: '14px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <TagIcon size={18} color="#bf2f3b" />
-              <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>Pilih Promo</strong>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <TagIcon size={18} color="#bf2f3b" />
+                <strong style={{ fontSize: '0.92rem', color: '#0f172a' }}>Diskon / Potongan (Rp)</strong>
+              </div>
+              {discount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setDiscount(0)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#bf2f3b',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  Hapus Diskon
+                </button>
+              )}
             </div>
-            <span style={{ color: '#94a3b8', fontSize: '1.2rem' }}>›</span>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              placeholder="0"
+              value={discount || ''}
+              onChange={(e) => {
+                const v = Math.max(0, Number(e.target.value) || 0);
+                setDiscount(v);
+              }}
+              style={{
+                width: '100%',
+                background: '#f8fafc',
+                border: '1px solid #cbd5e1',
+                borderRadius: '10px',
+                padding: '10px 12px',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                color: '#0f172a',
+              }}
+            />
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
+              {[0, 5000, 10000, 15000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setDiscount(preset)}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    border: discount === preset ? '1.5px solid #001b3a' : '1px solid #cbd5e1',
+                    background: discount === preset ? '#001b3a' : '#f8fafc',
+                    color: discount === preset ? '#ffffff' : '#334155',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {preset === 0 ? 'Tanpa Diskon' : `-${rupiah(preset)}`}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* 7. Informasi Tagihan */}
@@ -1809,10 +1871,28 @@ export const OrderFormPage: React.FC = () => {
             <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
               Informasi Tagihan
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="stack" style={{ gap: '5px', fontSize: '0.84rem', marginBottom: '8px', color: '#475569' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Subtotal Layanan</span>
+                <span>{rupiah(subtotalAmount)}</span>
+              </div>
+              {activeDelivery.extraFee > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Ongkir Antar-Jemput</span>
+                  <span>+{rupiah(activeDelivery.extraFee)}</span>
+                </div>
+              )}
+              {discount > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d', fontWeight: 700 }}>
+                  <span>Diskon / Potongan</span>
+                  <span>-{rupiah(discount)}</span>
+                </div>
+              )}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px dashed #cbd5e1' }}>
               <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0f172a' }}>TOTAL</span>
               <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#001b3a' }}>
-                {totalAmount.toLocaleString('id-ID')}
+                {rupiah(totalAmount)}
               </span>
             </div>
           </div>

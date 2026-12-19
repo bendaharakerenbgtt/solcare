@@ -192,6 +192,34 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           <button
             type="button"
             className="btn"
+            onClick={() => window.print()}
+            style={{
+              flex: '1 1 110px',
+              padding: '8px 12px',
+              fontSize: '0.84rem',
+              fontWeight: 700,
+              background: '#001b3a',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Cetak Struk
+          </button>
+
+          <button
+            type="button"
+            className="btn"
             disabled={downloading}
             onClick={handleDownloadPDF}
             style={{

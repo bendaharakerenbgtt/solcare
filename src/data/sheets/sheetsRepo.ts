@@ -179,6 +179,8 @@ export class SheetsRepo extends LocalRepo implements Repo {
       completedAt: raw.completedAt ? String(raw.completedAt) : null,
       pickedUpAt: raw.pickedUpAt ? String(raw.pickedUpAt) : null,
       status,
+      deliveryFee: raw.deliveryFee != null ? Math.max(0, Number(raw.deliveryFee) || 0) : 0,
+      discount: raw.discount != null ? Math.max(0, Number(raw.discount) || 0) : 0,
       total,
       payment,
       internalNotes: String(raw.internalNotes ?? o['Catatan Kasir'] ?? ''),
